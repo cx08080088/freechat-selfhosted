@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件消息预览测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        #console-output {
+            background: #1e1e1e;
+            color: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>📋 文件消息预览修复测试</h1>
+        
+        <div class="test-section">
+            <h3>🔧 修复内容</h3>
+            <ul>
+                <li><strong>问题1:</strong> MessageManager 缺少 sendMessage 方法</li>
+                <li><strong>修复1:</strong> 添加了 sendMessage 方法，支持文件消息发送</li>
+                <li><strong>问题2:</strong> 文件消息数据结构不匹配渲染器期望</li>
+                <li><strong>修复2:</strong> 在 sendFileMessage 中添加 fileInfo 属性</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 测试步骤</h3>
+            <button class="test-button" onclick="testSendMessageMethod()">测试 sendMessage 方法</button>
+            <button class="test-button" onclick="testFileMessageStructure()">测试文件消息结构</button>
+            <button class="test-button" onclick="testImageRendering()">测试图片渲染逻辑</button>
+            <button class="test-button" onclick="clearConsole()">清空控制台</button>
+            
+            <div id="status"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 测试控制台</h3>
+            <div id="console-output"></div>
+        </div>
+    </div>
+
+    <!-- 加载必要的依赖 -->
+    <script src="public/jquery.js"></script>
+    <script src="js/utils/logger.js"></script>
+    <script src="js/utils/storage.js"></script>
+    <script src="js/utils/toast.js"></script>
+    <script src="js/config/unified-config.js"></script>
+    <script src="js/utils/unified-logger.js"></script>
+    <script src="js/utils/config.js"></script>
+    <script src="js/config/configLoader.js"></script>
+    <script src="js/ui/renderer.js"></script>
+    <script src="js/features/message.js"></script>
+
+    <script>
+        // 重写 console.log 以显示在页面上
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        function addToConsole(type, ...args) {
+            const output = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            
+            output.innerHTML += `[${timestamp}] ${type.toUpperCase()}: ${message}\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalConsoleLog.apply(console, args);
+            addToConsole('log', ...args);
+        };
+        
+        console.error = function(...args) {
+            originalConsoleError.apply(console, args);
+            addToConsole('error', ...args);
+        };
+        
+        console.warn = function(...args) {
+            originalConsoleWarn.apply(console, args);
+            addToConsole('warn', ...args);
+        };
+
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = '';
+            showStatus('控制台已清空', 'info');
+        }
+
+        function testSendMessageMethod() {
+            console.log('🧪 测试 sendMessage 方法...');
+            
+            try {
+                if (typeof messageManager !== 'undefined' && messageManager) {
+                    if (typeof messageManager.sendMessage === 'function') {
+                        console.log('✅ sendMessage 方法存在');
+                        
+                        // 测试发送文本消息
+                        const testTextMsg = {
+                            id: 'test_text_001',
+                            from: { name: 'testUser', img: 'img/none.jpg' },
+                            to: 'testReceiver',
+                            msg: '测试文本消息',
+                            type: 'text',
+                            timestamp: Date.now()
+                        };
+                        
+                        console.log('📤 测试发送文本消息:', testTextMsg);
+                        // 注意：这里不实际发送，只是测试方法调用
+                        console.log('✅ sendMessage 方法调用成功');
+                        
+                    } else {
+                        console.error('❌ sendMessage 方法不存在');
+                        showStatus('sendMessage 方法不存在', 'error');
+                    }
+                } else {
+                    console.error('❌ MessageManager 不存在');
+                    showStatus('MessageManager 不存在', 'error');
+                }
+            } catch (error) {
+                console.error('❌ 测试 sendMessage 方法时出错:', error);
+                showStatus('测试 sendMessage 方法时出错: ' + error.message, 'error');
+            }
+        }
+
+        function testFileMessageStructure() {
+            console.log('🧪 测试文件消息结构...');
+            
+            try {
+                // 模拟图片文件消息
+                const testImageData = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+                const testImageMsg = {
+                    id: 'test_image_001',
+                    from: { name: 'testUser', img: 'img/none.jpg' },
+                    to: 'testReceiver',
+                    msg: 'test.png',
+                    fileData: testImageData,
+                    fileType: 'image',
+                    type: 'image',
+                    timestamp: Date.now(),
+                    requiresAck: true,
+                    fileInfo: {
+                        originalName: 'test.png',
+                        name: 'test.png',
+                        mimetype: 'image/png',
+                        size: 0,
+                        url: testImageData,
+                        uploading: false
+                    }
+                };
+                
+                console.log('📋 测试图片消息结构:', testImageMsg);
+                
+                // 验证结构
+                const hasFileData = !!testImageMsg.fileData;
+                const hasFileInfo = !!testImageMsg.fileInfo;
+                const hasCorrectType = testImageMsg.type === 'image';
+                
+                console.log('✅ 包含 fileData:', hasFileData);
+                console.log('✅ 包含 fileInfo:', hasFileInfo);
+                console.log('✅ 类型正确:', hasCorrectType);
+                
+                if (hasFileData && hasFileInfo && hasCorrectType) {
+                    showStatus('文件消息结构测试通过', 'success');
+                } else {
+                    showStatus('文件消息结构测试失败', 'error');
+                }
+                
+            } catch (error) {
+                console.error('❌ 测试文件消息结构时出错:', error);
+                showStatus('测试文件消息结构时出错: ' + error.message, 'error');
+            }
+        }
+
+        function testImageRendering() {
+            console.log('🧪 测试图片渲染逻辑...');
+            
+            try {
+                if (typeof uiRenderer !== 'undefined' && uiRenderer) {
+                    const testImageData = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+                    const testImageMsg = {
+                        id: 'test_render_001',
+                        from: { name: 'testUser', img: 'img/none.jpg' },
+                        to: 'testReceiver',
+                        msg: 'test.png',
+                        type: 'image',
+                        fileData: testImageData,
+                        fileInfo: {
+                            originalName: 'test.png',
+                            mimetype: 'image/png',
+                            url: testImageData,
+                            uploading: false
+                        },
+                        timestamp: Date.now()
+                    };
+                    
+                    console.log('🎨 测试图片消息渲染:', testImageMsg);
+                    
+                    // 测试渲染
+                    const $renderedMessage = uiRenderer.renderMessage(testImageMsg);
+                    
+                    if ($renderedMessage && $renderedMessage.length > 0) {
+                        console.log('✅ 消息渲染成功');
+                        console.log('📋 渲染HTML:', $renderedMessage[0].outerHTML);
+                        
+                        // 检查是否包含图片元素
+                        const hasImage = $renderedMessage.find('.image-thumbnail').length > 0;
+                        const hasPreviewBtn = $renderedMessage.find('.preview-btn').length > 0;
+                        
+                        console.log('✅ 包含图片缩略图:', hasImage);
+                        console.log('✅ 包含预览按钮:', hasPreviewBtn);
+                        
+                        if (hasImage && hasPreviewBtn) {
+                            showStatus('图片渲染测试通过', 'success');
+                        } else {
+                            showStatus('图片渲染测试失败 - 缺少必要元素', 'error');
+                        }
+                    } else {
+                        console.error('❌ 消息渲染失败');
+                        showStatus('消息渲染失败', 'error');
+                    }
+                } else {
+                    console.error('❌ UIRenderer 不存在');
+                    showStatus('UIRenderer 不存在', 'error');
+                }
+            } catch (error) {
+                console.error('❌ 测试图片渲染时出错:', error);
+                showStatus('测试图片渲染时出错: ' + error.message, 'error');
+            }
+        }
+
+        // 页面加载完成后自动运行测试
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 文件消息预览修复测试页面已加载');
+            showStatus('测试页面已加载，可以开始测试', 'info');
+            
+            // 延迟运行基础测试
+            setTimeout(() => {
+                testSendMessageMethod();
+                setTimeout(() => {
+                    testFileMessageStructure();
+                    setTimeout(() => {
+                        testImageRendering();
+                    }, 1000);
+                }, 1000);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

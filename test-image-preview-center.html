@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片预览居中测试</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        .test-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        .test-image {
+            max-width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s ease;
+        }
+        .test-image:hover {
+            transform: scale(1.05);
+        }
+        .test-description {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .test-result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🖼️ 图片预览居中测试</h1>
+        
+        <div class="test-section">
+            <div class="test-title">测试 1: 小图片预览居中</div>
+            <div class="test-description">点击小图片测试预览居中效果</div>
+            <img class="test-image" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzQ0NCIvPjx0ZXh0IHg9IjUwIiB5PSI1NSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+U21hbGw8L3RleHQ+PC9zdmc+" alt="小测试图片">
+            <div id="test1-result" class="test-result info">点击图片进行测试</div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">测试 2: 大图片预览居中</div>
+            <div class="test-description">点击大图片测试预览居中效果</div>
+            <img class="test-image" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgZmlsbD0iIzMzNyIvPjx0ZXh0IHg9IjQwMCIgeT0iMzAwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5MYXJnZSBJbWFnZTwvdGV4dD48L3N2Zz4=" alt="大测试图片">
+            <div id="test2-result" class="test-result info">点击图片进行测试</div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">测试 3: 超宽图片预览居中</div>
+            <div class="test-description">点击超宽图片测试预览居中效果</div>
+            <img class="test-image" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI0MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjNjY2Ii8+PHRleHQgeD0iNjAwIiB5PSIyMDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIyOCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPldpZGUgSW1hZ2U8L3RleHQ+PC9zdmc+" alt="超宽测试图片">
+            <div id="test3-result" class="test-result info">点击图片进行测试</div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">测试 4: 超高图片预览居中</div>
+            <div class="test-description">点击超高图片测试预览居中效果</div>
+            <img class="test-image" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjEyMDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIxMjAwIiBmaWxsPSIjOTk5Ii8+PHRleHQgeD0iMjAwIiB5PSI2MDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIyNCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlRhbGwgSW1hZ2U8L3RleHQ+PC9zdmc+" alt="超高测试图片">
+            <div id="test4-result" class="test-result info">点击图片进行测试</div>
+        </div>
+
+        <div class="test-section">
+            <div class="test-title">自动测试结果</div>
+            <div id="auto-test-result" class="test-result info">点击"运行自动测试"按钮</div>
+            <button onclick="runAutoTest()" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">运行自动测试</button>
+        </div>
+    </div>
+
+    <!-- 图片预览模态框 -->
+    <div id="imagePreviewModal" class="image-preview-modal">
+        <span class="close-preview">&times;</span>
+        <div class="image-preview-content">
+            <img id="previewImage" src="" alt="Image Preview">
+        </div>
+    </div>
+
+    <script src="js/utils/logger.js"></script>
+    <script>
+        // 简单的模态框管理器
+        class SimpleModalManager {
+            showImagePreview(imageSrc, fileName = '') {
+                if (!imageSrc) return;
+                
+                $('#previewImage').attr('src', imageSrc);
+                const $info = $('#imagePreviewModal .image-preview-info').text(fileName || '').toggle(!!fileName);
+
+                $('#imagePreviewModal').fadeIn(300);
+
+                // 添加键盘事件监听
+                $(document).on('keydown.imagePreview', (e) => {
+                    if (e.key === 'Escape') {
+                        this.hideImagePreview();
+                    }
+                });
+            }
+
+            hideImagePreview() {
+                $('#imagePreviewModal').fadeOut(300);
+                $(document).off('keydown.imagePreview');
+            }
+        }
+
+        const modalManager = new SimpleModalManager();
+
+        $(document).ready(function() {
+            // 绑定图片点击事件
+            $('.test-image').on('click', function() {
+                const src = $(this).attr('src');
+                const alt = $(this).attr('alt');
+                if (modalManager && src) {
+                    modalManager.showImagePreview(src, alt);
+                }
+            });
+
+            // 绑定关闭按钮
+            $('.close-preview').on('click', function() {
+                modalManager.hideImagePreview();
+            });
+
+            // 点击背景关闭
+            $('#imagePreviewModal').on('click', function(e) {
+                if (e.target === this) {
+                    modalManager.hideImagePreview();
+                }
+            });
+        });
+
+        // 测试函数
+        function updateTestResult(testId, success, message) {
+            const resultElement = document.getElementById(testId + '-result');
+            resultElement.className = 'test-result ' + (success ? 'success' : 'info');
+            resultElement.textContent = message;
+        }
+
+        function runAutoTest() {
+            console.log('🧪 开始自动测试图片预览居中...');
+            
+            const tests = [
+                {
+                    id: 'test1',
+                    name: '小图片预览居中',
+                    image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzQ0NCIvPjx0ZXh0IHg9IjUwIiB5PSI1NSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+U21hbGw8L3RleHQ+PC9zdmc+'
+                },
+                {
+                    id: 'test2',
+                    name: '大图片预览居中',
+                    image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjYwMCIgZmlsbD0iIzMzNyIvPjx0ZXh0IHg9IjQwMCIgeT0iMzAwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5MYXJnZSBJbWFnZTwvdGV4dD48L3N2Zz4='
+                },
+                {
+                    id: 'test3',
+                    name: '超宽图片预览居中',
+                    image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI0MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjNjY2Ii8+PHRleHQgeD0iNjAwIiB5PSIyMDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIyOCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPldpZGUgSW1hZ2U8L3RleHQ+PC9zdmc+'
+                },
+                {
+                    id: 'test4',
+                    name: '超高图片预览居中',
+                    image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjEyMDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIxMjAwIiBmaWxsPSIjOTk5Ii8+PHRleHQgeD0iMjAwIiB5PSI2MDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIyNCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlRhbGwgSW1hZ2U8L3RleHQ+PC9zdmc+'
+                }
+            ];
+
+            let passedTests = 0;
+            const totalTests = tests.length;
+
+            tests.forEach((test, index) => {
+                setTimeout(() => {
+                    console.log(`🔍 测试 ${test.name}...`);
+                    
+                    // 检查CSS样式是否正确应用
+                    const modal = document.getElementById('imagePreviewModal');
+                    const content = modal.querySelector('.image-preview-content');
+                    const image = document.getElementById('previewImage');
+                    
+                    const computedStyle = window.getComputedStyle(content);
+                    const display = computedStyle.display;
+                    const justifyContent = computedStyle.justifyContent;
+                    const alignItems = computedStyle.alignItems;
+                    
+                    const isCentered = display === 'flex' && 
+                                      justifyContent === 'center' && 
+                                      alignItems === 'center';
+                    
+                    if (isCentered) {
+                        passedTests++;
+                        updateTestResult(test.id, true, '✅ 图片预览居中样式正确');
+                        console.log(`✅ ${test.name} 通过`);
+                    } else {
+                        updateTestResult(test.id, false, `❌ 居中样式有问题: display=${display}, justify=${justifyContent}, align=${alignItems}`);
+                        console.log(`❌ ${test.name} 失败`);
+                    }
+
+                    // 最后更新总体结果
+                    if (index === totalTests - 1) {
+                        const successRate = Math.round((passedTests / totalTests) * 100);
+                        const autoResult = document.getElementById('auto-test-result');
+                        autoResult.className = 'test-result ' + (passedTests === totalTests ? 'success' : 'info');
+                        autoResult.textContent = `自动测试完成: ${passedTests}/${totalTests} 通过 (${successRate}%)`;
+                        
+                        console.log(`📊 自动测试完成: ${passedTests}/${totalTests} 通过 (${successRate}%)`);
+                    }
+                }, index * 500);
+            });
+        }
+    </script>
+</body>
+</html>

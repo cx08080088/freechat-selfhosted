@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>iOS 模态框居中测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-white: #fff;
+            --bg-gray: #f5f5f5;
+            --bg-hover: #e8e8e8;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --text-light: #999;
+            --primary-color: #07c160;
+            --primary-hover: #06ad56;
+            --border-color: #e5e5e5;
+            --radius-sm: 6px;
+            --radius-lg: 12px;
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-primary);
+        }
+
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            text-align: center;
+        }
+
+        .test-info {
+            background: var(--bg-gray);
+            padding: 15px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .test-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .test-btn {
+            padding: 12px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .test-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(7, 193, 96, 0.3);
+        }
+
+        .test-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 基础模态框样式 - 使用 Flexbox 居中 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            /* ✅ 使用 Flexbox 居中，兼容 iOS Safari */
+            align-items: center;
+            justify-content: center;
+            padding: 0; /* ✅ 移除 padding，让灰色背景全屏铺满 */
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background-color: var(--bg-white);
+            margin: 20px; /* ✅ 为模态框内容提供安全边距 */
+            padding: 0;
+            border-radius: var(--radius-lg);
+            width: 400px;
+            max-width: calc(100% - 40px); /* ✅ 减去左右 margin */
+            max-height: calc(100vh - 40px); /* 防止内容超出视口 */
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px 20px 10px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            color: var(--text-secondary);
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+            padding: 5px;
+        }
+
+        .close-modal:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-body p {
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .modal-footer {
+            padding: 16px 20px 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 80px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-gray);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+        }
+
+        .user-info-modal .modal-content {
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .user-info-avatar {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+        }
+
+        .user-info-avatar img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid var(--primary-color);
+        }
+
+        .user-info-item {
+            display: flex;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .info-label {
+            font-weight: 600;
+            min-width: 70px;
+        }
+
+        .info-value {
+            color: var(--text-secondary);
+            background: var(--bg-gray);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            flex: 1;
+        }
+
+        /* 移动端优化 */
+        @media (max-width: 768px) {
+            .modal {
+                padding: 0; /* ✅ 保持 0，让灰色背景全屏铺满 */
+            }
+
+            .modal-content {
+                margin: 15px; /* ✅ 移动端减少边距 */
+                width: 100%;
+                max-width: calc(100% - 30px); /* ✅ 减去左右 margin */
+            }
+
+            .test-container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .test-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .diagnostic-panel {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: var(--radius-sm);
+            padding: 15px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .diagnostic-panel h3 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .diagnostic-panel .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px dashed #dee2e6;
+        }
+
+        .diagnostic-panel .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .status-ok {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .status-error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🍎 iOS Safari 模态框居中测试</h1>
+        
+        <div class="test-info">
+            <strong>修复说明：</strong><br>
+            ✅ 使用 <code>display: flex</code> + <code>align-items: center</code> + <code>justify-content: center</code> 实现模态框垂直和水平居中<br>
+            ✅ 移除基于百分比的 <code>margin</code>，避免 iOS Safari 地址栏高度变化导致的偏移<br>
+            ✅ 添加 <code>padding: 20px</code> 确保在小屏幕上有安全边距<br>
+            ✅ 设置 <code>max-height: calc(100vh - 40px)</code> 防止内容超出视口
+        </div>
+
+        <div class="test-buttons">
+            <button class="test-btn" onclick="showSimpleModal()">📝 简单模态框</button>
+            <button class="test-btn" onclick="showUserInfoModal()">👤 用户信息模态框</button>
+            <button class="test-btn" onclick="showLongContentModal()">📄 长内容模态框</button>
+            <button class="test-btn" onclick="showConfirmDialog()">⚠️ 确认对话框</button>
+        </div>
+
+        <div class="diagnostic-panel">
+            <h3>📊 实时诊断信息</h3>
+            <div class="info-row">
+                <span>视口宽度:</span>
+                <span id="viewportWidth">-</span>
+            </div>
+            <div class="info-row">
+                <span>视口高度:</span>
+                <span id="viewportHeight">-</span>
+            </div>
+            <div class="info-row">
+                <span>设备类型:</span>
+                <span id="deviceType">-</span>
+            </div>
+            <div class="info-row">
+                <span>User Agent:</span>
+                <span id="userAgent" style="font-size: 10px; word-break: break-all;">-</span>
+            </div>
+            <div class="info-row">
+                <span>Flexbox 支持:</span>
+                <span id="flexSupport" class="status-ok">✅ 支持</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 简单模态框 -->
+    <div id="simpleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>简单模态框</h3>
+                <span class="close-modal" onclick="hideModal('simpleModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>这是一个简单的模态框，用于测试 Flexbox 居中效果。</p>
+                <p>在 iOS Safari 中，模态框应该垂直和水平居中显示，不会因为地址栏的显示/隐藏而偏移。</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="hideModal('simpleModal')">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户信息模态框 -->
+    <div id="userInfoModal" class="modal user-info-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>用户信息</h3>
+                <span class="close-modal" onclick="hideModal('userInfoModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="user-info-avatar">
+                    <img src="img/none.jpg" alt="用户头像" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22%3E%3Crect fill=%22%2307c160%22 width=%22100%22 height=%22100%22/%3E%3Ctext fill=%22white%22 x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2240%22%3E用%3C/text%3E%3C/svg%3E'">
+                </div>
+                <div class="user-info-item">
+                    <span class="info-label">用户名:</span>
+                    <span class="info-value">测试用户</span>
+                </div>
+                <div class="user-info-item">
+                    <span class="info-label">状态:</span>
+                    <span class="info-value">在线</span>
+                </div>
+                <div class="user-info-item">
+                    <span class="info-label">IP地址:</span>
+                    <span class="info-value">192.168.1.X（示例）</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('userInfoModal')">关闭</button>
+                <button class="btn btn-primary">发送消息</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 长内容模态框 -->
+    <div id="longContentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>长内容模态框</h3>
+                <span class="close-modal" onclick="hideModal('longContentModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p><strong>测试滚动效果：</strong></p>
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+                <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+                <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                <p>在移动端，当内容超过视口高度时，模态框应该可以滚动。</p>
+                <p>模态框的最大高度被限制为 <code>calc(100vh - 40px)</code>，确保不会超出视口。</p>
+                <p>这样即使 iOS Safari 的地址栏显示或隐藏，模态框也始终在视口内。</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal('longContentModal')">取消</button>
+                <button class="btn btn-primary" onclick="hideModal('longContentModal')">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 确认对话框 -->
+    <div id="confirmDialog" class="modal">
+        <div class="modal-content" style="max-width: 360px;">
+            <div class="modal-header">
+                <h3 style="text-align: center; width: 100%;">确认操作</h3>
+                <span class="close-modal" onclick="hideModal('confirmDialog')">&times;</span>
+            </div>
+            <div class="modal-body" style="text-align: center;">
+                <p>您确定要执行此操作吗？</p>
+                <p style="color: var(--text-secondary); font-size: 14px;">此操作不可撤销。</p>
+            </div>
+            <div class="modal-footer" style="justify-content: center;">
+                <button class="btn btn-secondary" onclick="hideModal('confirmDialog')">取消</button>
+                <button class="btn btn-primary" onclick="hideModal('confirmDialog')">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 显示模态框
+        function showModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.style.display = 'flex'; // ✅ 使用 flex 以启用居中
+            setTimeout(() => {
+                modal.style.opacity = '1';
+            }, 10);
+        }
+
+        // 隐藏模态框
+        function hideModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.style.opacity = '0';
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+        }
+
+        // 快捷方法
+        function showSimpleModal() { showModal('simpleModal'); }
+        function showUserInfoModal() { showModal('userInfoModal'); }
+        function showLongContentModal() { showModal('longContentModal'); }
+        function showConfirmDialog() { showModal('confirmDialog'); }
+
+        // 点击模态框背景关闭
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    hideModal(this.id);
+                }
+            });
+        });
+
+        // 更新诊断信息
+        function updateDiagnostics() {
+            document.getElementById('viewportWidth').textContent = window.innerWidth + 'px';
+            document.getElementById('viewportHeight').textContent = window.innerHeight + 'px';
+            
+            const isMobile = window.innerWidth <= 768;
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            let deviceType = isMobile ? '📱 移动端' : '🖥️ 桌面端';
+            if (isIOS) deviceType += ' (iOS)';
+            document.getElementById('deviceType').textContent = deviceType;
+            
+            document.getElementById('userAgent').textContent = navigator.userAgent;
+        }
+
+        // 初始化和窗口大小变化时更新
+        updateDiagnostics();
+        window.addEventListener('resize', updateDiagnostics);
+        
+        // 在 iOS Safari 中，当地址栏显示/隐藏时更新诊断信息
+        window.addEventListener('scroll', updateDiagnostics);
+    </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片消息预览测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .test-result { margin: 10px 0; padding: 10px; border-radius: 3px; }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        button { padding: 8px 16px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>图片消息预览测试</h1>
+    
+    <div class="test-section">
+        <h2>测试环境检查</h2>
+        <div id="environment-check"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>消息渲染测试</h2>
+        <button onclick="testImageMessageRendering()">测试图片消息渲染</button>
+        <button onclick="testFileMessageRendering()">测试文件消息渲染</button>
+        <div id="rendering-test"></div>
+        <div id="message-container" style="border: 1px solid #ccc; padding: 10px; margin-top: 10px; min-height: 100px;"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>预览功能测试</h2>
+        <button onclick="testImagePreview()">测试图片预览</button>
+        <div id="preview-test"></div>
+    </div>
+
+    <!-- 引入必要的脚本 -->
+    <script src="/js/utils/logger.js"></script>
+    <script src="/js/utils/storage.js"></script>
+    <script src="/js/ui/modal.js"></script>
+    <script src="/js/ui/renderer.js"></script>
+    <script>
+        // 模拟必要的全局对象
+        window.storageUtil = {
+            getObj: function(key) {
+                if (key === 'user') {
+                    return { name: 'testUser', img: 'img/none.jpg' };
+                }
+                return {};
+            }
+        };
+
+        window.modalManager = new ModalManager();
+        window.uiRenderer = new UIRenderer();
+
+        function addResult(containerId, message, type = 'info') {
+            const container = document.getElementById(containerId);
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.textContent = message;
+            container.appendChild(div);
+        }
+
+        function checkEnvironment() {
+            const container = document.getElementById('environment-check');
+            
+            const checks = [
+                { name: 'UIRenderer', exists: typeof uiRenderer !== 'undefined' },
+                { name: 'ModalManager', exists: typeof modalManager !== 'undefined' },
+                { name: 'renderMessage方法', exists: uiRenderer && typeof uiRenderer.renderMessage === 'function' },
+                { name: 'renderDirectImageMessage方法', exists: uiRenderer && typeof uiRenderer.renderDirectImageMessage === 'function' },
+                { name: 'showImagePreview方法', exists: modalManager && typeof modalManager.showImagePreview === 'function' }
+            ];
+
+            checks.forEach(check => {
+                addResult('environment-check', 
+                    `${check.name}: ${check.exists ? '✅ 已加载' : '❌ 未找到'}`, 
+                    check.exists ? 'success' : 'error'
+                );
+            });
+        }
+
+        function testImageMessageRendering() {
+            try {
+                const testMessage = {
+                    id: 'test_img_001',
+                    from: { name: 'testUser', img: 'img/none.jpg' },
+                    to: 'testRecipient',
+                    msg: 'test-image.jpg',
+                    fileData: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+                    type: 'image',
+                    timestamp: Date.now()
+                };
+
+                const $messageElement = uiRenderer.renderMessage(testMessage);
+                document.getElementById('message-container').innerHTML = '';
+                document.getElementById('message-container').appendChild($messageElement[0]);
+                
+                addResult('rendering-test', '✅ 图片消息渲染成功', 'success');
+                addResult('rendering-test', `消息元素类名: ${$messageElement[0].className}`, 'info');
+                addResult('rendering-test', `包含图片缩略图: ${$messageElement.find('.image-thumbnail').length > 0}`, 'info');
+                addResult('rendering-test', `包含预览按钮: ${$messageElement.find('.preview-btn').length > 0}`, 'info');
+            } catch (error) {
+                addResult('rendering-test', `❌ 图片消息渲染失败: ${error.message}`, 'error');
+            }
+        }
+
+        function testFileMessageRendering() {
+            try {
+                const testMessage = {
+                    id: 'test_file_001',
+                    from: { name: 'testUser', img: 'img/none.jpg' },
+                    to: 'testRecipient',
+                    msg: 'test-file.pdf',
+                    type: 'file',
+                    fileInfo: {
+                        originalName: 'test-file.pdf',
+                        name: 'test-file.pdf',
+                        mimetype: 'application/pdf',
+                        size: 1024000,
+                        url: '/uploads/test-file.pdf',
+                        uploading: false
+                    },
+                    timestamp: Date.now()
+                };
+
+                const $messageElement = uiRenderer.renderMessage(testMessage);
+                document.getElementById('message-container').innerHTML = '';
+                document.getElementById('message-container').appendChild($messageElement[0]);
+                
+                addResult('rendering-test', '✅ 文件消息渲染成功', 'success');
+                addResult('rendering-test', `消息元素类名: ${$messageElement[0].className}`, 'info');
+                addResult('rendering-test', `包含文件图标: ${$messageElement.find('.file-icon').length > 0}`, 'info');
+                addResult('rendering-test', `包含下载按钮: ${$messageElement.find('.download-btn').length > 0}`, 'info');
+            } catch (error) {
+                addResult('rendering-test', `❌ 文件消息渲染失败: ${error.message}`, 'error');
+            }
+        }
+
+        function testImagePreview() {
+            try {
+                const testImageUrl = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+                const testImageName = 'test-preview.png';
+                
+                modalManager.showImagePreview(testImageUrl, testImageName);
+                
+                addResult('preview-test', '✅ 图片预览功能调用成功', 'success');
+                addResult('preview-test', '请检查是否出现图片预览模态框', 'info');
+            } catch (error) {
+                addResult('preview-test', `❌ 图片预览功能失败: ${error.message}`, 'error');
+            }
+        }
+
+        // 页面加载完成后执行环境检查
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(checkEnvironment, 100); // 等待脚本加载
+        });
+    </script>
+</body>
+</html>

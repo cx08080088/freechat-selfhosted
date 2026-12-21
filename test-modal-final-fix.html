@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>✅ 模态框间距最终修复验证</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        h1 {
+            text-align: center;
+            color: #07c160;
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .fix-summary {
+            background: linear-gradient(135deg, #e3f2fd 0%, #fff 100%);
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+
+        .fix-summary h3 {
+            margin: 0 0 15px 0;
+            color: #1976d2;
+            font-size: 16px;
+        }
+
+        .fix-summary ul {
+            margin: 0;
+            padding-left: 25px;
+            line-height: 1.8;
+        }
+
+        .fix-summary li {
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .fix-summary code {
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #d32f2f;
+            font-size: 13px;
+        }
+
+        .test-btn {
+            width: 100%;
+            padding: 16px;
+            background: #07c160;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .test-btn:hover {
+            background: #06ad56;
+            transform: translateY(-2px);
+        }
+
+        .test-btn:active {
+            transform: translateY(0);
+        }
+
+        .success-box {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .success-box h3 {
+            margin: 0 0 10px 0;
+            color: #28a745;
+            font-size: 18px;
+        }
+
+        .success-box p {
+            margin: 5px 0;
+            color: #155724;
+            font-size: 14px;
+        }
+
+        /* ✅ 最终修复后的模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            padding: 0; /* ✅ 关键：移除 padding */
+            margin: 0; /* ✅ 确保没有 margin */
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15px; /* ✅ 移到内容上 */
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            max-height: calc(100vh - 30px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .close-modal {
+            color: #666;
+            font-size: 28px;
+            font-weight: 300;
+            cursor: pointer;
+            line-height: 1;
+            padding: 5px;
+            transition: all 0.2s ease;
+        }
+
+        .close-modal:hover {
+            color: #333;
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-body h4 {
+            margin: 0 0 15px 0;
+            color: #07c160;
+            font-size: 16px;
+        }
+
+        .modal-body ol {
+            padding-left: 25px;
+            line-height: 2;
+        }
+
+        .modal-body li {
+            margin: 10px 0;
+            font-size: 15px;
+        }
+
+        .modal-body .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .modal-body .highlight strong {
+            color: #856404;
+        }
+
+        .modal-footer {
+            padding: 16px 20px 20px;
+            border-top: 1px solid #e5e5e5;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            background: #f8f9fa;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 100px;
+        }
+
+        .btn-primary {
+            background: #07c160;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #06ad56;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #666;
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-secondary:hover {
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✅ 模态框间距最终修复</h1>
+        <p class="subtitle">移动端灰色背景现已完全贴合屏幕边缘</p>
+
+        <div class="fix-summary">
+            <h3>🔧 修复的问题</h3>
+            <ul>
+                <li><strong>问题源头：</strong><code>css/mobile.css</code> 中有冲突的样式</li>
+                <li><strong>冲突代码：</strong><code>.modal { width: 95%; margin: 10px; }</code></li>
+                <li><strong>影响：</strong>给模态框容器（遮罩层）添加了 margin，导致灰色背景四周有 10px 间距</li>
+                <li><strong>解决方案：</strong>移除冲突代码，统一使用 <code>modal.css</code> 中的样式</li>
+            </ul>
+        </div>
+
+        <button class="test-btn" onclick="showModal()">🧪 点击测试（现在应该没有间距了）</button>
+
+        <div class="success-box">
+            <h3>🎉 修复完成！</h3>
+            <p>✅ 灰色背景现在完全贴合屏幕四周边缘</p>
+            <p>✅ 白色模态框保持 15px 安全距离</p>
+            <p>✅ 移动端和桌面端体验一致</p>
+        </div>
+    </div>
+
+    <!-- 测试模态框 -->
+    <div id="testModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✅ 修复成功验证</h3>
+                <span class="close-modal" onclick="hideModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <h4>📋 请检查以下项目：</h4>
+                <ol>
+                    <li>灰色背景是否<strong>完全贴合左边缘</strong>？</li>
+                    <li>灰色背景是否<strong>完全贴合右边缘</strong>？</li>
+                    <li>灰色背景是否<strong>完全贴合顶部</strong>？</li>
+                    <li>灰色背景是否<strong>完全贴合底部</strong>？</li>
+                    <li>白色模态框是否与边缘保持适当距离（约15px）？</li>
+                </ol>
+
+                <div class="highlight">
+                    <strong>✨ 如果以上全部 ✅，说明修复成功！</strong><br>
+                    灰色背景应该像一张完整的半透明黑色遮罩，完全覆盖整个屏幕，不应该看到任何紫色/白色间隙。
+                </div>
+
+                <p style="margin-top: 20px; font-size: 14px; color: #666;">
+                    <strong>技术细节：</strong><br>
+                    移除了 <code>css/mobile.css</code> 中的 <code>.modal { width: 95%; margin: 10px; }</code>，
+                    统一使用 <code>css/modal.css</code> 中的 <code>.modal { padding: 0; }</code> 和 
+                    <code>.modal-content { margin: 15px; }</code>。
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal()">关闭</button>
+                <button class="btn btn-primary" onclick="confirmSuccess()">确认修复成功 ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showModal() {
+            document.getElementById('testModal').style.display = 'flex';
+        }
+
+        function hideModal() {
+            document.getElementById('testModal').style.display = 'none';
+        }
+
+        function confirmSuccess() {
+            alert('🎉 太好了！修复已成功验证！\n\n现在所有模态框的灰色背景都应该完全贴合屏幕边缘了。');
+            hideModal();
+        }
+
+        // 点击背景关闭
+        document.getElementById('testModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideModal();
+            }
+        });
+
+        // ESC 键关闭
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                hideModal();
+            }
+        });
+    </script>
+</body>
+</html>

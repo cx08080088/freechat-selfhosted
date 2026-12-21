@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>移动端用户名显示测试</title>
+    <link href="css/variables.css" type="text/css" rel="stylesheet" />
+    <link href="css/layout.css" type="text/css" rel="stylesheet" />
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        
+        #test-info {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 15px;
+            font-size: 12px;
+            z-index: 9999;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+        
+        .info-section {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        
+        .info-title {
+            font-weight: bold;
+            color: #07c160;
+            margin-bottom: 5px;
+        }
+        
+        .info-item {
+            margin: 3px 0;
+            padding: 3px 5px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 2px;
+        }
+        
+        .status-ok { color: #07c160; }
+        .status-error { color: #ff4444; }
+        .status-warning { color: #ffaa00; }
+        
+        .demo-content {
+            margin-top: 70px;
+            padding: 20px;
+        }
+        
+        /* 测试不同的布局方案 */
+        .test-layout {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        
+        .test-layout h4 {
+            margin-top: 0;
+        }
+        
+        /* 模拟不同的 #left 布局 */
+        .test-left {
+            width: 100%;
+            height: 52px;
+            background: linear-gradient(180deg, #2aae67 0%, #07c160 100%);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        
+        .test-left img {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            background: transparent;
+            object-fit: cover;
+            flex-shrink: 0;
+            margin-right: 10px;
+        }
+        
+        .test-left span {
+            color: white;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        /* 方案1: 基础flex */
+        .layout-v1 span {
+            flex: 1;
+        }
+        
+        /* 方案2: flex + max-width */
+        .layout-v2 span {
+            flex: 1;
+            max-width: calc(100vw - 120px);
+        }
+        
+        /* 方案3: flex + overflow */
+        .layout-v3 span {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        /* 方案4: 完整优化 */
+        .layout-v4 span {
+            display: block !important;
+            flex: 1;
+            max-width: calc(100vw - 120px);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- 实际的 #left -->
+    <div id="main">
+        <div id="left">
+            <img id="myPic" src="img/pic1.jpg" alt="我的头像" />
+            <span id="myName" class="current-user-name">实际用户名测试</span>
+        </div>
+    </div>
+    
+    <div class="demo-content">
+        <h2>移动端用户名显示诊断</h2>
+        
+        <div class="test-layout">
+            <h3>实际 #left 元素</h3>
+            <p>请检查上方绿色区域，用户名应该显示在头像右边</p>
+            <p id="actual-status">检测中...</p>
+        </div>
+        
+        <div class="test-layout">
+            <h3>布局方案对比</h3>
+            
+            <h4>方案1: 基础flex布局</h4>
+            <div class="test-left layout-v1">
+                <img src="img/pic1.jpg" alt="头像" />
+                <span>测试用户名ABC123</span>
+            </div>
+            
+            <h4>方案2: flex + max-width</h4>
+            <div class="test-left layout-v2">
+                <img src="img/pic1.jpg" alt="头像" />
+                <span>测试用户名ABC123</span>
+            </div>
+            
+            <h4>方案3: flex + overflow控制</h4>
+            <div class="test-left layout-v3">
+                <img src="img/pic1.jpg" alt="头像" />
+                <span>测试用户名ABC123超长名字会被截断显示省略号</span>
+            </div>
+            
+            <h4>方案4: 完整优化（推荐）</h4>
+            <div class="test-left layout-v4">
+                <img src="img/pic1.jpg" alt="头像" />
+                <span>测试用户名ABC123超长名字会被截断显示省略号</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 调试信息 -->
+    <div id="test-info">
+        <div class="info-section">
+            <div class="info-title">元素检测</div>
+            <div id="element-detection"></div>
+        </div>
+        
+        <div class="info-section">
+            <div class="info-title">样式检测</div>
+            <div id="style-detection"></div>
+        </div>
+        
+        <div class="info-section">
+            <div class="info-title">布局信息</div>
+            <div id="layout-info"></div>
+        </div>
+        
+        <div class="info-section">
+            <div class="info-title">可见性检测</div>
+            <div id="visibility-detection"></div>
+        </div>
+    </div>
+    
+    <script>
+        function diagnose() {
+            const myPic = document.getElementById('myPic');
+            const myName = document.getElementById('myName');
+            const left = document.getElementById('left');
+            
+            // 元素检测
+            let elementHtml = '';
+            elementHtml += `<div class="info-item">#myPic 存在: ${myPic ? '✅' : '❌'}</div>`;
+            elementHtml += `<div class="info-item">#myName 存在: ${myName ? '✅' : '❌'}</div>`;
+            elementHtml += `<div class="info-item">#left 存在: ${left ? '✅' : '❌'}</div>`;
+            
+            if (myName) {
+                elementHtml += `<div class="info-item">用户名内容: "${myName.textContent}" ${myName.textContent ? '✅' : '❌ 空内容'}</div>`;
+                elementHtml += `<div class="info-item">用户名长度: ${myName.textContent.length} 字符</div>`;
+            }
+            document.getElementById('element-detection').innerHTML = elementHtml;
+            
+            // 样式检测
+            if (myName) {
+                const style = window.getComputedStyle(myName);
+                let styleHtml = '';
+                
+                const criticalStyles = {
+                    'display': style.display,
+                    'visibility': style.visibility,
+                    'opacity': style.opacity,
+                    'color': style.color,
+                    'font-size': style.fontSize,
+                    'flex': style.flex,
+                    'max-width': style.maxWidth,
+                    'overflow': style.overflow,
+                    'white-space': style.whiteSpace,
+                    'text-overflow': style.textOverflow
+                };
+                
+                for (const [prop, value] of Object.entries(criticalStyles)) {
+                    const isOk = (prop === 'display' && value !== 'none') ||
+                                 (prop === 'visibility' && value === 'visible') ||
+                                 (prop === 'opacity' && parseFloat(value) > 0) ||
+                                 (prop !== 'display' && prop !== 'visibility' && prop !== 'opacity');
+                    
+                    styleHtml += `<div class="info-item ${isOk ? 'status-ok' : 'status-error'}">`;
+                    styleHtml += `${prop}: ${value}`;
+                    styleHtml += `</div>`;
+                }
+                
+                document.getElementById('style-detection').innerHTML = styleHtml;
+            }
+            
+            // 布局信息
+            if (myName && myPic && left) {
+                const nameRect = myName.getBoundingClientRect();
+                const picRect = myPic.getBoundingClientRect();
+                const leftRect = left.getBoundingClientRect();
+                
+                let layoutHtml = '';
+                layoutHtml += `<div class="info-item">#left: ${leftRect.width.toFixed(0)}×${leftRect.height.toFixed(0)}px</div>`;
+                layoutHtml += `<div class="info-item">#myPic: ${picRect.width.toFixed(0)}×${picRect.height.toFixed(0)}px (left: ${picRect.left.toFixed(0)})</div>`;
+                layoutHtml += `<div class="info-item">#myName: ${nameRect.width.toFixed(0)}×${nameRect.height.toFixed(0)}px (left: ${nameRect.left.toFixed(0)})</div>`;
+                
+                // 检查位置关系
+                const isRightOfPic = nameRect.left > picRect.right;
+                const isVisible = nameRect.width > 0 && nameRect.height > 0;
+                
+                layoutHtml += `<div class="info-item ${isRightOfPic ? 'status-ok' : 'status-error'}">`;
+                layoutHtml += `用户名在头像右边: ${isRightOfPic ? '✅ 是' : '❌ 否'}`;
+                layoutHtml += `</div>`;
+                
+                layoutHtml += `<div class="info-item ${isVisible ? 'status-ok' : 'status-error'}">`;
+                layoutHtml += `用户名可见: ${isVisible ? '✅ 是' : '❌ 否'}`;
+                layoutHtml += `</div>`;
+                
+                document.getElementById('layout-info').innerHTML = layoutHtml;
+                
+                // 更新实际状态
+                if (isRightOfPic && isVisible && myName.textContent) {
+                    document.getElementById('actual-status').innerHTML = 
+                        '<span class="status-ok">✅ 用户名正常显示</span>';
+                } else {
+                    let issues = [];
+                    if (!isRightOfPic) issues.push('位置错误');
+                    if (!isVisible) issues.push('不可见');
+                    if (!myName.textContent) issues.push('无内容');
+                    
+                    document.getElementById('actual-status').innerHTML = 
+                        `<span class="status-error">❌ 问题: ${issues.join(', ')}</span>`;
+                }
+            }
+            
+            // 可见性检测
+            if (myName) {
+                const rect = myName.getBoundingClientRect();
+                const inViewport = rect.top >= 0 && rect.left >= 0 && 
+                                  rect.bottom <= window.innerHeight && 
+                                  rect.right <= window.innerWidth;
+                
+                let visHtml = '';
+                visHtml += `<div class="info-item ${inViewport ? 'status-ok' : 'status-warning'}">`;
+                visHtml += `在视口内: ${inViewport ? '✅' : '⚠️ 可能在视口外'}`;
+                visHtml += `</div>`;
+                visHtml += `<div class="info-item">位置: (${rect.left.toFixed(0)}, ${rect.top.toFixed(0)})</div>`;
+                visHtml += `<div class="info-item">尺寸: ${rect.width.toFixed(0)}×${rect.height.toFixed(0)}px</div>`;
+                
+                document.getElementById('visibility-detection').innerHTML = visHtml;
+            }
+        }
+        
+        // 页面加载后诊断
+        window.addEventListener('load', () => {
+            diagnose();
+            // 定期更新
+            setInterval(diagnose, 2000);
+        });
+        
+        // 窗口大小变化时诊断
+        window.addEventListener('resize', diagnose);
+    </script>
+</body>
+</html>

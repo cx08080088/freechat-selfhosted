@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>移动端 #left 宽度测试</title>
+    <link href="css/variables.css" type="text/css" rel="stylesheet" />
+    <link href="css/layout.css" type="text/css" rel="stylesheet" />
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        
+        #test-info {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
+            font-size: 12px;
+            z-index: 9999;
+            max-height: 40vh;
+            overflow-y: auto;
+        }
+        
+        .info-item {
+            margin: 5px 0;
+            padding: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        
+        .info-label {
+            font-weight: bold;
+            color: #07c160;
+        }
+        
+        .status-ok {
+            color: #07c160;
+        }
+        
+        .status-error {
+            color: #ff4444;
+        }
+        
+        .demo-content {
+            margin-top: 60px;
+            padding: 20px;
+        }
+        
+        .test-section {
+            background: #f5f5f5;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 模拟主界面 -->
+    <div id="main">
+        <div id="left">
+            <img id="myPic" src="img/pic1.jpg" alt="我的头像" />
+            <span id="myName" class="current-user-name">测试用户名</span>
+        </div>
+        
+        <div class="demo-content">
+            <h2>移动端 #left 宽度测试</h2>
+            <div class="test-section">
+                <h3>测试说明</h3>
+                <ul>
+                    <li>移动端（宽度≤768px）：#left 应该占满整个屏幕宽度（100%）</li>
+                    <li>桌面端（宽度>768px）：#left 应该是固定宽度60px</li>
+                    <li>顶部绿色栏应该完全贴合屏幕左右边缘</li>
+                    <li>用户名应该正常显示在头像右侧</li>
+                </ul>
+            </div>
+            
+            <div class="test-section">
+                <h3>视觉检查要点</h3>
+                <ul>
+                    <li>✅ 绿色背景应该延伸到屏幕边缘，无白边</li>
+                    <li>✅ 头像和用户名应该在绿色背景内</li>
+                    <li>✅ 用户名应该可见且不被截断</li>
+                    <li>✅ 整体布局应该协调美观</li>
+                </ul>
+            </div>
+            
+            <div class="test-section">
+                <h3>调整屏幕宽度测试</h3>
+                <p>请尝试以下操作：</p>
+                <ol>
+                    <li>在移动端查看（或调整浏览器宽度≤768px）</li>
+                    <li>在桌面端查看（或调整浏览器宽度>768px）</li>
+                    <li>检查底部调试信息是否正确</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 调试信息 -->
+    <div id="test-info">
+        <div class="info-item">
+            <span class="info-label">屏幕宽度：</span>
+            <span id="screenWidth"></span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">视口宽度：</span>
+            <span id="viewportWidth"></span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">#left 宽度：</span>
+            <span id="leftWidth"></span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">#left 计算宽度：</span>
+            <span id="leftComputedWidth"></span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">设备类型：</span>
+            <span id="deviceType"></span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">宽度状态：</span>
+            <span id="widthStatus"></span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">应用样式：</span>
+            <span id="appliedStyles"></span>
+        </div>
+    </div>
+    
+    <script>
+        function updateDebugInfo() {
+            const left = document.getElementById('left');
+            const screenWidth = window.screen.width;
+            const viewportWidth = window.innerWidth;
+            const leftWidth = left.offsetWidth;
+            const leftStyle = window.getComputedStyle(left);
+            const leftComputedWidth = leftStyle.width;
+            const isMobile = viewportWidth <= 768;
+            
+            // 更新调试信息
+            document.getElementById('screenWidth').textContent = screenWidth + 'px';
+            document.getElementById('viewportWidth').textContent = viewportWidth + 'px';
+            document.getElementById('leftWidth').textContent = leftWidth + 'px';
+            document.getElementById('leftComputedWidth').textContent = leftComputedWidth;
+            document.getElementById('deviceType').textContent = isMobile ? '📱 移动端' : '💻 桌面端';
+            
+            // 检查宽度是否正确
+            let widthOk = false;
+            let statusText = '';
+            
+            if (isMobile) {
+                // 移动端：#left 宽度应该等于视口宽度
+                widthOk = Math.abs(leftWidth - viewportWidth) <= 1; // 允许1px误差
+                statusText = widthOk 
+                    ? '✅ 正常（占满屏幕宽度）' 
+                    : `❌ 异常（期望${viewportWidth}px，实际${leftWidth}px）`;
+            } else {
+                // 桌面端：#left 宽度应该是60px
+                widthOk = leftWidth === 60;
+                statusText = widthOk 
+                    ? '✅ 正常（固定60px）' 
+                    : `❌ 异常（期望60px，实际${leftWidth}px）`;
+            }
+            
+            document.getElementById('widthStatus').innerHTML = 
+                `<span class="${widthOk ? 'status-ok' : 'status-error'}">${statusText}</span>`;
+            
+            // 显示应用的关键样式
+            const appliedStyles = {
+                'width': leftStyle.width,
+                'position': leftStyle.position,
+                'flex-direction': leftStyle.flexDirection,
+                'justify-content': leftStyle.justifyContent
+            };
+            document.getElementById('appliedStyles').innerHTML = 
+                Object.entries(appliedStyles)
+                    .map(([key, value]) => `<div style="margin-left: 10px;">${key}: ${value}</div>`)
+                    .join('');
+        }
+        
+        // 页面加载时更新
+        window.addEventListener('load', updateDebugInfo);
+        
+        // 窗口大小变化时更新
+        window.addEventListener('resize', _.debounce(updateDebugInfo, 100));
+        
+        // 如果没有lodash，使用原生debounce
+        if (typeof _ === 'undefined') {
+            function debounce(func, wait) {
+                let timeout;
+                return function executedFunction(...args) {
+                    const later = () => {
+                        clearTimeout(timeout);
+                        func(...args);
+                    };
+                    clearTimeout(timeout);
+                    timeout = setTimeout(later, wait);
+                };
+            }
+            window.addEventListener('resize', debounce(updateDebugInfo, 100));
+        }
+        
+        // 每秒更新一次（用于实时监控）
+        setInterval(updateDebugInfo, 1000);
+    </script>
+</body>
+</html>

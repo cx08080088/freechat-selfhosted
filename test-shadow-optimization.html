@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>阴影效果优化测试 - Shadow Optimization Test</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/chat.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    <style>
+        body {
+            background: #f7f7f7;
+            padding: 20px;
+        }
+        .test-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #07c160;
+            padding-bottom: 10px;
+        }
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .comparison-item {
+            padding: 15px;
+            background: #fafafa;
+            border-radius: 6px;
+            border: 2px solid #e5e5e5;
+        }
+        .comparison-item h3 {
+            margin-top: 0;
+            font-size: 14px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-old {
+            background: #fee;
+            color: #c00;
+        }
+        .badge-new {
+            background: #efe;
+            color: #060;
+        }
+        .message-demo {
+            max-width: 100%;
+            padding: 15px;
+            background: #f7f7f7;
+            border-radius: 8px;
+        }
+        
+        /* 旧样式模拟 */
+        .old-style .message-bubble {
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        .old-style .file-action-btn {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        .old-style .file-action-btn:hover {
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+        .old-style .message-bubble img {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .issue-note {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 12px;
+            margin: 15px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .fix-note {
+            background: #dcfce7;
+            border-left: 4px solid #16a34a;
+            padding: 12px;
+            margin: 15px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .shadow-analysis {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+            font-size: 13px;
+        }
+        .shadow-item {
+            background: white;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #e5e5e5;
+        }
+        .shadow-item strong {
+            color: #07c160;
+        }
+        .visual-compare {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .visual-box {
+            width: 120px;
+            height: 80px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #666;
+        }
+        .visual-box.heavy {
+            background: white;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .visual-box.light {
+            background: white;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+    </style>
+</head>
+<body>
+    <div class="test-section">
+        <h2>🔍 阴影效果优化测试</h2>
+        <p><strong>优化目标</strong>：解决阴影叠加导致的视觉不协调问题</p>
+        
+        <div class="issue-note">
+            <strong>❌ 发现的问题</strong><br>
+            1. 消息气泡本身有阴影 (0.05透明度)<br>
+            2. 按钮也有阴影 (0.1透明度)<br>
+            3. 移动端图片还有额外阴影 (0.1透明度)<br>
+            4. 多层阴影叠加导致视觉"怪怪的"，不够清爽
+        </div>
+        
+        <div class="fix-note">
+            <strong>✅ 优化方案</strong><br>
+            1. 消息气泡阴影减轻：0.05 → 0.03 透明度<br>
+            2. 按钮默认移除阴影，仅悬浮时显示轻微阴影<br>
+            3. 移动端图片完全移除阴影<br>
+            4. 保持整体层次清晰但不突兀
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>1️⃣ 阴影叠加问题演示</h2>
+        
+        <div class="visual-compare">
+            <div>
+                <div class="visual-box heavy">
+                    多层阴影<br>叠加效果
+                </div>
+                <p style="text-align: center; margin-top: 10px; font-size: 12px; color: #999;">
+                    ❌ 过于厚重
+                </p>
+            </div>
+            <div style="font-size: 24px; color: #999;">→</div>
+            <div>
+                <div class="visual-box light">
+                    优化后<br>轻微阴影
+                </div>
+                <p style="text-align: center; margin-top: 10px; font-size: 12px; color: #999;">
+                    ✅ 清爽自然
+                </p>
+            </div>
+        </div>
+
+        <div class="shadow-analysis">
+            <div class="shadow-item">
+                <strong>旧方案阴影</strong><br>
+                消息气泡: 0.05<br>
+                按钮: 0.1<br>
+                图片(移动): 0.1<br>
+                总计: <span style="color: #f59e0b;">0.25</span>
+            </div>
+            <div class="shadow-item">
+                <strong>新方案阴影</strong><br>
+                消息气泡: 0.03<br>
+                按钮悬浮: 0.12<br>
+                图片: 0 (无)<br>
+                总计: <span style="color: #16a34a;">0.03~0.15</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>2️⃣ 图片消息阴影对比</h2>
+        
+        <div class="comparison-grid">
+            <div class="comparison-item old-style">
+                <h3>
+                    <span class="badge badge-old">旧样式</span>
+                    多层阴影叠加
+                </h3>
+                <div class="message-demo">
+                    <div class="message-item other">
+                        <img class="avatar" src="img/none.jpg" alt="Avatar">
+                        <div class="message-content">
+                            <div class="message-bubble file-message image-file">
+                                <div class="file-container">
+                                    <div class="image-preview-container">
+                                        <img class="image-thumbnail" src="img/bg.jpg" alt="测试图片" style="height: 150px; object-fit: cover;">
+                                    </div>
+                                    <div class="file-info-container">
+                                        <div class="file-header">
+                                            <span class="file-icon">🖼️</span>
+                                            <span class="file-name">sunset.jpg</span>
+                                        </div>
+                                        <div class="file-action-container">
+                                            <button class="file-action-btn preview-btn">👁️ Preview</button>
+                                            <a class="file-action-btn download-btn" href="#">📥 Download</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <ul style="font-size: 12px; color: #999; margin: 10px 0 0 20px;">
+                    <li>气泡阴影: 0.05</li>
+                    <li>按钮阴影: 0.1</li>
+                    <li>总体感觉偏重</li>
+                </ul>
+            </div>
+            
+            <div class="comparison-item">
+                <h3>
+                    <span class="badge badge-new">新样式</span>
+                    优化后清爽效果
+                </h3>
+                <div class="message-demo">
+                    <div class="message-item other">
+                        <img class="avatar" src="img/none.jpg" alt="Avatar">
+                        <div class="message-content">
+                            <div class="message-bubble file-message image-file">
+                                <div class="file-container">
+                                    <div class="image-preview-container">
+                                        <img class="image-thumbnail" src="img/bg.jpg" alt="测试图片" style="height: 150px; object-fit: cover;">
+                                    </div>
+                                    <div class="file-info-container">
+                                        <div class="file-header">
+                                            <span class="file-icon">🖼️</span>
+                                            <span class="file-name">sunset.jpg</span>
+                                        </div>
+                                        <div class="file-action-container">
+                                            <button class="file-action-btn preview-btn">👁️ Preview</button>
+                                            <a class="file-action-btn download-btn" href="#">📥 Download</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <ul style="font-size: 12px; color: #999; margin: 10px 0 0 20px;">
+                    <li>气泡阴影: 0.03 ✨</li>
+                    <li>按钮默认无阴影 ✨</li>
+                    <li>总体更清爽自然 ✨</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>3️⃣ 按钮悬浮效果测试</h2>
+        <p style="font-size: 14px; color: #666;">鼠标悬浮在按钮上，观察阴影变化</p>
+        
+        <div class="message-demo" style="max-width: 350px;">
+            <div class="message-item me">
+                <div class="message-content">
+                    <div class="message-bubble file-message">
+                        <div class="file-container">
+                            <div class="file-info-container">
+                                <div class="file-header">
+                                    <span class="file-icon">📄</span>
+                                    <span class="file-name">项目报告.pdf</span>
+                                </div>
+                                <div class="file-size">2.5 MB</div>
+                                <div class="file-action-container">
+                                    <a class="file-action-btn download-btn" href="#">📥 Download</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <img class="avatar" src="img/none.jpg" alt="My Avatar">
+            </div>
+        </div>
+        
+        <div class="fix-note" style="margin-top: 15px;">
+            <strong>🎯 交互逻辑</strong><br>
+            <strong>默认状态</strong>：按钮无阴影，简洁清爽<br>
+            <strong>悬浮状态</strong>：显示轻微阴影 + 向上提升，增强反馈<br>
+            <strong>点击状态</strong>：移除阴影 + 回落，确认操作
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>4️⃣ 移动端图片阴影对比</h2>
+        
+        <div class="comparison-grid">
+            <div class="comparison-item old-style">
+                <h3>
+                    <span class="badge badge-old">旧样式</span>
+                    移动端图片有阴影
+                </h3>
+                <div class="message-demo">
+                    <div class="message-item other">
+                        <img class="avatar" src="img/none.jpg" alt="Avatar">
+                        <div class="message-content">
+                            <div class="message-bubble">
+                                <img src="img/bg.jpg" alt="图片" style="max-width: 120px; max-height: 120px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p style="font-size: 12px; color: #999; margin-top: 10px;">
+                    ❌ 阴影 + 气泡阴影 = 叠加效果怪异
+                </p>
+            </div>
+            
+            <div class="comparison-item">
+                <h3>
+                    <span class="badge badge-new">新样式</span>
+                    移动端图片无阴影
+                </h3>
+                <div class="message-demo">
+                    <div class="message-item other">
+                        <img class="avatar" src="img/none.jpg" alt="Avatar">
+                        <div class="message-content">
+                            <div class="message-bubble">
+                                <img src="img/bg.jpg" alt="图片" style="max-width: 120px; max-height: 120px; border-radius: 8px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p style="font-size: 12px; color: #16a34a; margin-top: 10px;">
+                    ✅ 图片融入气泡，层次清晰自然
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>5️⃣ 完整消息流测试</h2>
+        <p style="font-size: 14px; color: #666;">测试多条消息的整体视觉效果</p>
+        
+        <div id="msg" style="max-width: 500px; max-height: 500px; overflow-y: auto; background: #f7f7f7; padding: 15px; border-radius: 8px;">
+            <div class="message-item other">
+                <img class="avatar" src="img/none.jpg" alt="Avatar">
+                <div class="message-content">
+                    <div class="message-bubble">你好！这是一条普通文本消息</div>
+                    <div class="message-time">14:23</div>
+                </div>
+            </div>
+            
+            <div class="message-item me">
+                <div class="message-content">
+                    <div class="message-bubble">你好！我给你发个文件</div>
+                    <div class="message-time">14:24</div>
+                </div>
+                <img class="avatar" src="img/none.jpg" alt="My Avatar">
+            </div>
+            
+            <div class="message-item me">
+                <div class="message-content">
+                    <div class="message-bubble file-message image-file">
+                        <div class="file-container">
+                            <div class="image-preview-container">
+                                <img class="image-thumbnail" src="img/bg.jpg" alt="测试图片" style="height: 150px; object-fit: cover;">
+                            </div>
+                            <div class="file-info-container">
+                                <div class="file-header">
+                                    <span class="file-icon">🖼️</span>
+                                    <span class="file-name">beautiful-landscape.jpg</span>
+                                </div>
+                                <div class="file-action-container">
+                                    <button class="file-action-btn preview-btn">👁️ Preview</button>
+                                    <a class="file-action-btn download-btn" href="#">📥 Download</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="message-time">14:24</div>
+                </div>
+                <img class="avatar" src="img/none.jpg" alt="My Avatar">
+            </div>
+            
+            <div class="message-item other">
+                <img class="avatar" src="img/none.jpg" alt="Avatar">
+                <div class="message-content">
+                    <div class="message-bubble">好漂亮的风景！</div>
+                    <div class="message-time">14:25</div>
+                </div>
+            </div>
+            
+            <div class="message-item other">
+                <img class="avatar" src="img/none.jpg" alt="Avatar">
+                <div class="message-content">
+                    <div class="message-bubble file-message">
+                        <div class="file-container">
+                            <div class="file-info-container">
+                                <div class="file-header">
+                                    <span class="file-icon">📄</span>
+                                    <span class="file-name">项目文档.pdf</span>
+                                </div>
+                                <div class="file-size">3.2 MB</div>
+                                <div class="file-action-container">
+                                    <a class="file-action-btn download-btn" href="#">📥 Download</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="message-time">14:26</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section" style="background: #dcfce7;">
+        <h2>✅ 优化总结</h2>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+            <div style="background: white; padding: 15px; border-radius: 6px;">
+                <h3 style="margin-top: 0; color: #c00;">❌ 旧样式问题</h3>
+                <ul style="font-size: 14px; line-height: 1.8; margin: 0;">
+                    <li>阴影过多，层次混乱</li>
+                    <li>消息气泡阴影偏重</li>
+                    <li>按钮默认就有阴影</li>
+                    <li>移动端图片额外阴影</li>
+                    <li>整体视觉厚重不清爽</li>
+                </ul>
+            </div>
+            
+            <div style="background: white; padding: 15px; border-radius: 6px;">
+                <h3 style="margin-top: 0; color: #060;">✅ 新样式优点</h3>
+                <ul style="font-size: 14px; line-height: 1.8; margin: 0;">
+                    <li>阴影精简，层次清晰</li>
+                    <li>消息气泡轻微阴影</li>
+                    <li>按钮悬浮才显示阴影</li>
+                    <li>移动端图片无阴影</li>
+                    <li>整体视觉清爽自然</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div style="margin-top: 20px; padding: 15px; background: white; border-radius: 6px;">
+            <h3 style="margin-top: 0;">📐 设计原则</h3>
+            <p style="margin: 0; line-height: 1.8;">
+                <strong>少即是多</strong>：减少不必要的阴影效果<br>
+                <strong>按需显示</strong>：交互时才显示阴影反馈<br>
+                <strong>层次分明</strong>：每个元素只有一处主要阴影<br>
+                <strong>微信风格</strong>：保持简洁清爽的视觉效果
+            </p>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        console.log('🔍 阴影效果优化测试页面已加载');
+        console.log('');
+        console.log('📊 优化细节:');
+        console.log('  1. 消息气泡阴影: 0.05 → 0.03 (减轻40%)');
+        console.log('  2. 按钮默认阴影: 移除');
+        console.log('  3. 按钮悬浮阴影: 0.12 (仅交互时显示)');
+        console.log('  4. 移动端图片阴影: 完全移除');
+        console.log('');
+        console.log('🎯 测试要点:');
+        console.log('  ✓ 观察整体视觉是否更清爽');
+        console.log('  ✓ 悬浮按钮查看交互反馈');
+        console.log('  ✓ 对比新旧样式的视觉差异');
+        console.log('  ✓ 检查移动端图片显示效果');
+    </script>
+</body>
+</html>

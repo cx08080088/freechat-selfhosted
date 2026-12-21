@@ -1,0 +1,35 @@
+{
+  "connection": {
+    "adaptiveTimeout": true,
+    "networkQualityCheck": true,
+    "qualityCheckInterval": 60000,
+    "maxReconnectAttempts": 15,
+    "reconnectionDelay": 2000,
+    "reconnectionDelayMax": 30000
+  },
+  "message": {
+    "enableAck": true,
+    "ackTimeout": 10000,
+    "maxRetries": 3,
+    "enableDeduplication": true,
+    "batchSize": 10,
+    "batchTimeout": 100
+  },
+  "monitoring": {
+    "enabled": true,
+    "interval": 30000,
+    "alertThresholds": {
+      "latency": 5000,
+      "errorRate": 0.05,
+      "connectionFailureRate": 0.1,
+      "messageLossRate": 0.01
+    },
+    "historySize": 100
+  },
+  "performance": {
+    "enableCompression": true,
+    "maxHttpBufferSize": 104857600,
+    "enableCaching": true,
+    "cacheSize": 1000
+  }
+}

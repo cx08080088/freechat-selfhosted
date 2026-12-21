@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>模态框全屏背景测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-white: #fff;
+            --primary-color: #07c160;
+            --primary-hover: #06ad56;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --border-color: #e5e5e5;
+            --radius-sm: 6px;
+            --radius-lg: 12px;
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: var(--radius-sm);
+        }
+
+        .info-box h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #1976d2;
+        }
+
+        .info-box ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .info-box li {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .test-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .test-btn {
+            padding: 12px 20px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .test-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        .test-btn.danger {
+            background: #f44336;
+        }
+
+        .test-btn.danger:hover {
+            background: #d32f2f;
+        }
+
+        /* ✅ 修复后的模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            padding: 0; /* ✅ 移除 padding，让灰色背景全屏铺满 */
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 20px; /* ✅ 移到这里：为模态框内容提供安全边距 */
+            padding: 0;
+            border-radius: var(--radius-lg);
+            width: 400px;
+            max-width: calc(100% - 40px); /* ✅ 减去左右 margin */
+            max-height: calc(100vh - 40px);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            color: var(--text-secondary);
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+            padding: 5px;
+        }
+
+        .close-modal:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-body p {
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .modal-footer {
+            padding: 16px 20px 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 80px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+
+        /* 移动端优化 */
+        @media (max-width: 768px) {
+            .modal {
+                padding: 0; /* ✅ 保持 0，让灰色背景全屏铺满 */
+            }
+
+            .modal-content {
+                margin: 15px; /* ✅ 移动端减少边距 */
+                max-width: calc(100% - 30px); /* ✅ 减去左右 margin */
+            }
+
+            .test-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .checklist {
+            background: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .checklist h3 {
+            margin: 0 0 15px 0;
+            font-size: 16px;
+            color: var(--primary-color);
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border-radius: var(--radius-sm);
+        }
+
+        .checklist-item input[type="checkbox"] {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .visual-guide {
+            background: #fff3cd;
+            border: 2px dashed #ffc107;
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .visual-guide h3 {
+            margin: 0 0 15px 0;
+            color: #856404;
+            font-size: 16px;
+        }
+
+        .visual-guide .diagram {
+            background: white;
+            border: 1px solid #ffc107;
+            border-radius: var(--radius-sm);
+            padding: 15px;
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.8;
+            text-align: left;
+            color: #333;
+        }
+
+        .visual-guide .diagram .good {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .visual-guide .diagram .bad {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖼️ 模态框全屏背景测试</h1>
+        <p class="subtitle">验证灰色遮罩层是否完全铺满屏幕</p>
+
+        <div class="info-box">
+            <h3>✅ 修复说明</h3>
+            <ul>
+                <li>将 <code>.modal</code> 的 <code>padding: 20px</code> 移除，改为 <code>padding: 0</code></li>
+                <li>将安全边距移到 <code>.modal-content</code> 上，使用 <code>margin: 20px</code></li>
+                <li>灰色背景（遮罩层）现在完全贴合屏幕边缘，无缝隙</li>
+                <li>模态框内容依然保持 20px 的安全边距</li>
+            </ul>
+        </div>
+
+        <div class="visual-guide">
+            <h3>📐 视觉示意图</h3>
+            <div class="diagram">
+<span class="bad">❌ 修复前（有间距）:</span>
+┌─────────────────────────────────┐ ← 屏幕边框
+│  ┌───────────────────────────┐  │
+│  │  灰色背景（有 20px 间距） │  │
+│  │  ┌─────────────────────┐  │  │
+│  │  │   模态框内容        │  │  │
+│  │  └─────────────────────┘  │  │
+│  └───────────────────────────┘  │
+└─────────────────────────────────┘
+
+<span class="good">✅ 修复后（全屏铺满）:</span>
+┌─────────────────────────────────┐ ← 屏幕边框
+│灰色背景（贴合边缘，无间距）      │
+│   ┌─────────────────────────┐   │
+│   │   模态框内容（20px边距）│   │
+│   └─────────────────────────┘   │
+└─────────────────────────────────┘
+            </div>
+        </div>
+
+        <div class="test-buttons">
+            <button class="test-btn" onclick="showModal()">打开模态框</button>
+            <button class="test-btn danger" onclick="showLongModal()">打开长内容模态框</button>
+        </div>
+
+        <div class="checklist">
+            <h3>🔍 检查清单</h3>
+            <div class="checklist-item">
+                <input type="checkbox" id="check1">
+                <label for="check1">灰色背景完全贴合屏幕<strong>左边缘</strong>，无白色间隙</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="check2">
+                <label for="check2">灰色背景完全贴合屏幕<strong>右边缘</strong>，无白色间隙</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="check3">
+                <label for="check3">灰色背景完全贴合屏幕<strong>顶部</strong>，无白色间隙</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="check4">
+                <label for="check4">灰色背景完全贴合屏幕<strong>底部</strong>，无白色间隙</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="check5">
+                <label for="check5">模态框内容（白色框）与屏幕边缘保持适当距离（20px 或 15px）</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="check6">
+                <label for="check6">移动端（≤768px）效果与桌面端一致</label>
+            </div>
+        </div>
+    </div>
+
+    <!-- 简单模态框 -->
+    <div id="testModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>测试模态框</h3>
+                <span class="close-modal" onclick="hideModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p><strong>✅ 灰色背景全屏铺满效果：</strong></p>
+                <p>请仔细观察：</p>
+                <ul>
+                    <li>灰色背景（遮罩层）是否完全贴合屏幕四周边缘？</li>
+                    <li>是否看到任何白色间隙？</li>
+                    <li>白色模态框内容是否与屏幕边缘保持适当距离？</li>
+                </ul>
+                <p style="margin-top: 15px;"><strong>技术原理：</strong></p>
+                <p>将 <code>padding</code> 从 <code>.modal</code>（遮罩层容器）移到 <code>.modal-content</code>（内容容器），使用 <code>margin</code> 实现内容与边缘的安全距离，同时保持遮罩层全屏覆盖。</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideModal()">关闭</button>
+                <button class="btn btn-primary" onclick="alert('效果很好！')">确认效果</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 长内容模态框 -->
+    <div id="longModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>长内容测试</h3>
+                <span class="close-modal" onclick="hideLongModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p><strong>测试滚动效果：</strong></p>
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+                <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+                <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+                <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+                <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>
+                <p>Totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+                <p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p>
+                <p>Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.</p>
+                <p><strong>即使内容很长需要滚动，灰色背景依然应该完全铺满屏幕四周边缘。</strong></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="hideLongModal()">关闭</button>
+                <button class="btn btn-primary">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showModal() {
+            document.getElementById('testModal').style.display = 'flex';
+        }
+
+        function hideModal() {
+            document.getElementById('testModal').style.display = 'none';
+        }
+
+        function showLongModal() {
+            document.getElementById('longModal').style.display = 'flex';
+        }
+
+        function hideLongModal() {
+            document.getElementById('longModal').style.display = 'none';
+        }
+
+        // 点击背景关闭
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.style.display = 'none';
+                }
+            });
+        });
+
+        // ESC 键关闭
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal').forEach(modal => {
+                    modal.style.display = 'none';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

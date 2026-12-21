@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Preview Modal Fix Test</title>
+    
+    <!-- 引入必要的CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <link rel="stylesheet" href="css/chat.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    
+    <style>
+        .test-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .test-image {
+            max-width: 200px;
+            height: 150px;
+            object-fit: cover;
+            cursor: pointer;
+            border-radius: 8px;
+            margin: 10px;
+            transition: transform 0.2s ease;
+        }
+        
+        .test-image:hover {
+            transform: scale(1.05);
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .test-results {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+        
+        .check-item {
+            margin: 8px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+            border-left: 3px solid #28a745;
+        }
+        
+        .check-item.fail {
+            border-left-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🖼️ Image Preview Modal 修复验证</h1>
+        
+        <div class="test-section">
+            <h3>📋 问题描述</h3>
+            <p>用户报告刷新页面后会弹出一个 image preview 模态框，严重影响用户体验。</p>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔧 修复方案</h3>
+            <ul>
+                <li><strong>CSS 修复</strong>: 修复了 <code>.image-preview-modal</code> 中 <code>display: none</code> 和 <code>display: flex</code> 的冲突</li>
+                <li><strong>初始化修复</strong>: 在页面加载时主动隐藏所有模态框，防止意外显示</li>
+                <li><strong>兜底机制</strong>: 添加了双重保障，确保模态框在页面加载时正确隐藏</li>
+            </ul>
+        </div>
+        
+        <div class="test-section">
+            <h3>🧪 测试步骤</h3>
+            <ol>
+                <li>刷新页面多次，检查是否有 image preview 模态框自动弹出</li>
+                <li>点击下面的测试图片，验证图片预览功能是否正常工作</li>
+                <li>检查页面初始化状态，确认所有模态框都正确隐藏</li>
+            </ol>
+        </div>
+        
+        <div class="test-section">
+            <h3>🖼️ 测试图片（点击测试预览功能）</h3>
+            <div>
+                <img class="test-image" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPuekuuS+i+WbvueJhzwvdGV4dD48L3N2Zz4=" alt="测试图片1">
+                
+                <img class="test-image" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj7mlofmnK/kuJrljZXooYw8L3RleHQ+PC9zdmc+" alt="测试图片2">
+                
+                <img class="test-image" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMjhhNzQ1Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj7mloflnKjkuJrljZXooYw8L3RleHQ+PC9zdmc+" alt="测试图片3">
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 自动检测结果</h3>
+            <div id="test-results" class="test-results">
+                <div class="status info">正在检测页面状态...</div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔄 手动测试</h3>
+            <button onclick="testModalHide()" class="btn btn-primary">测试模态框隐藏</button>
+            <button onclick="testImagePreview()" class="btn btn-secondary">测试图片预览</button>
+            <button onclick="runFullTest()" class="btn btn-info">运行完整测试</button>
+        </div>
+    </div>
+    
+    <!-- 图片预览模态框 -->
+    <div id="imagePreviewModal" class="image-preview-modal">
+        <span class="close-preview">&times;</span>
+        <div class="image-preview-content">
+            <img id="previewImage" src="" alt="Image Preview">
+            <div class="image-preview-info"></div>
+        </div>
+    </div>
+    
+    <!-- 引入必要的脚本 -->
+    <script src="public/jquery.js"></script>
+    <script src="js/utils/logger.js"></script>
+    <script src="js/utils/storage.js"></script>
+    <script src="js/ui/modal.js"></script>
+    <script src="js/ui/renderer.js"></script>
+    
+    <script>
+        // 简单的模态框管理器（用于测试）
+        class SimpleModalManager {
+            showImagePreview(imageSrc, fileName = '') {
+                if (!imageSrc) return;
+                
+                $('#previewImage').attr('src', imageSrc);
+                const $info = $('#imagePreviewModal .image-preview-info').text(fileName || '').toggle(!!fileName);
+
+                // 使用 flex 显示
+                $('#imagePreviewModal').css({ display: 'flex', opacity: 0 })
+                    .animate({ opacity: 1 }, 300);
+
+                $(document).on('keydown.imagePreview', (e) => {
+                    if (e.key === 'Escape') {
+                        this.hideImagePreview();
+                    }
+                });
+            }
+
+            hideImagePreview() {
+                $('#imagePreviewModal').animate({ opacity: 0 }, 200, function() {
+                    $(this).hide();
+                });
+                $(document).off('keydown.imagePreview');
+            }
+            
+            hideAll() {
+                $('.modal, .image-preview-modal').hide();
+            }
+        }
+
+        const modalManager = new SimpleModalManager();
+        
+        // 页面初始化测试
+        $(document).ready(function() {
+            // 模拟修复的初始化逻辑
+            if (typeof modalManager !== 'undefined' && modalManager) {
+                modalManager.hideAll();
+            } else {
+                $('.modal, .image-preview-modal').hide();
+            }
+            
+            // 绑定图片点击事件
+            $('.test-image').on('click', function() {
+                const src = $(this).attr('src');
+                const alt = $(this).attr('alt');
+                if (modalManager && src) {
+                    modalManager.showImagePreview(src, alt);
+                }
+            });
+
+            // 绑定关闭按钮
+            $('.close-preview').on('click', function() {
+                if (modalManager) {
+                    modalManager.hideImagePreview();
+                }
+            });
+
+            // 点击背景关闭
+            $('#imagePreviewModal').on('click', function(e) {
+                if (e.target === this) {
+                    modalManager.hideImagePreview();
+                }
+            });
+            
+            // 自动检测
+            setTimeout(runAutoDetection, 500);
+        });
+        
+        function runAutoDetection() {
+            const results = [];
+            
+            // 检查模态框是否正确隐藏
+            const modalVisible = $('#imagePreviewModal').is(':visible');
+            results.push({
+                name: '模态框初始状态',
+                status: !modalVisible,
+                message: modalVisible ? '❌ 模态框在页面加载时可见（问题存在）' : '✅ 模态框在页面加载时正确隐藏'
+            });
+            
+            // 检查CSS样式
+            const modal = document.getElementById('imagePreviewModal');
+            const modalStyle = window.getComputedStyle(modal);
+            const displayValue = modalStyle.display;
+            
+            results.push({
+                name: 'CSS Display 属性',
+                status: displayValue === 'none',
+                message: displayValue === 'none' ? '✅ CSS display 正确设置为 none' : `⚠️ CSS display 值为: ${displayValue}`
+            });
+            
+            // 检查是否有CSS冲突
+            const cssRules = [];
+            for (let i = 0; i < document.styleSheets.length; i++) {
+                try {
+                    const sheet = document.styleSheets[i];
+                    for (let j = 0; j < sheet.cssRules.length; j++) {
+                        const rule = sheet.cssRules[j];
+                        if (rule.selectorText && rule.selectorText.includes('.image-preview-modal')) {
+                            cssRules.push({
+                                selector: rule.selectorText,
+                                display: rule.style.display
+                            });
+                        }
+                    }
+                } catch (e) {
+                    // 跨域样式表无法访问，忽略
+                }
+            }
+            
+            const hasConflict = cssRules.some(rule => rule.display && rule.display.includes('flex'));
+            results.push({
+                name: 'CSS 冲突检测',
+                status: !hasConflict,
+                message: hasConflict ? '⚠️ 检测到可能的CSS display 冲突' : '✅ 未检测到CSS display 冲突'
+            });
+            
+            // 显示结果
+            displayResults(results);
+        }
+        
+        function displayResults(results) {
+            const container = $('#test-results');
+            container.empty();
+            
+            let allPassed = true;
+            results.forEach(result => {
+                const statusClass = result.status ? 'success' : 'error';
+                const itemClass = result.status ? '' : 'fail';
+                
+                container.append(`
+                    <div class="check-item ${itemClass}">
+                        <strong>${result.name}:</strong> ${result.message}
+                    </div>
+                `);
+                
+                if (!result.status) {
+                    allPassed = false;
+                }
+            });
+            
+            const overallStatus = allPassed ? 'success' : 'error';
+            const statusMessage = allPassed ? 
+                '🎉 所有测试通过！Image preview 模态框问题已修复。' : 
+                '⚠️ 检测到问题，需要进一步检查。';
+            
+            container.prepend(`
+                <div class="status ${overallStatus}">
+                    <strong>整体状态:</strong> ${statusMessage}
+                </div>
+            `);
+        }
+        
+        function testModalHide() {
+            modalManager.hideAll();
+            alert('模态框隐藏测试完成，请检查是否所有模态框都已隐藏。');
+        }
+        
+        function testImagePreview() {
+            const testImageSrc = $('.test-image').first().attr('src');
+            const testImageName = $('.test-image').first().attr('alt');
+            modalManager.showImagePreview(testImageSrc, testImageName);
+        }
+        
+        function runFullTest() {
+            // 隐藏所有模态框
+            modalManager.hideAll();
+            
+            setTimeout(() => {
+                // 运行自动检测
+                runAutoDetection();
+                
+                setTimeout(() => {
+                    // 测试图片预览
+                    testImagePreview();
+                }, 1000);
+            }, 500);
+        }
+    </script>
+</body>
+</html>

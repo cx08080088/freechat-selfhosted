@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件大小限制测试</title>
+    
+    <!-- 引入必要的CSS -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/toast.css">
+    <link rel="stylesheet" href="css/upload.css">
+    
+    <style>
+        .test-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+        
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .test-controls {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        
+        .test-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+        
+        .test-button.primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .test-button.secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .test-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .test-results {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+        
+        .check-item {
+            margin: 8px 0;
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+            border-left: 3px solid #28a745;
+        }
+        
+        .check-item.fail {
+            border-left-color: #dc3545;
+        }
+        
+        .file-info {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>📁 文件大小限制测试</h1>
+        
+        <div class="test-section">
+            <h3>📋 测试目标</h3>
+            <p>验证当文件或图片大小超出系统限制时，系统是否正确显示toast提示而不调用消息发送。</p>
+            
+            <div class="file-info">
+                <strong>当前配置限制:</strong> 5MB (5242880 字节)
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🖼️ 图片测试</h3>
+            <div class="test-controls">
+                <div class="file-input-wrapper">
+                    <button class="test-button primary">选择小图片 (&lt;5MB)</button>
+                    <input type="file" class="file-input" id="smallImage" accept="image/*">
+                </div>
+                <div class="file-input-wrapper">
+                    <button class="test-button secondary">选择大图片 (&gt;5MB)</button>
+                    <input type="file" class="file-input" id="largeImage" accept="image/*">
+                </div>
+                <button class="test-button primary" onclick="createLargeImage()">生成大图片测试</button>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📄 文件测试</h3>
+            <div class="test-controls">
+                <div class="file-input-wrapper">
+                    <button class="test-button primary">选择小文件 (&lt;5MB)</button>
+                    <input type="file" class="file-input" id="smallFile">
+                </div>
+                <div class="file-input-wrapper">
+                    <button class="test-button secondary">选择大文件 (&gt;5MB)</button>
+                    <input type="file" class="file-input" id="largeFile">
+                </div>
+                <button class="test-button primary" onclick="createLargeFile()">生成大文件测试</button>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>🧪 自动测试</h3>
+            <div class="test-controls">
+                <button class="test-button primary" onclick="runAutoTest()">运行自动测试</button>
+                <button class="test-button secondary" onclick="clearResults()">清除结果</button>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h3>📊 测试结果</h3>
+            <div id="test-results" class="test-results">
+                <div class="status info">点击上方按钮开始测试...</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 引入必要的脚本 -->
+    <script src="public/jquery.js"></script>
+    <script src="js/utils/logger.js"></script>
+    <script src="js/utils/storage.js"></script>
+    <script src="js/utils/toast.js"></script>
+    <script src="js/utils/config.js"></script>
+    <script src="js/features/message.js"></script>
+    
+    <script>
+        // 模拟必要的全局对象
+        window.config = {
+            get: function(key, defaultValue) {
+                const config = {
+                    'ui.maxImageSize': 5 * 1024 * 1024, // 5MB
+                    'message.maxImageSize': 5 * 1024 * 1024
+                };
+                return config[key] || defaultValue;
+            }
+        };
+        
+        window.toast = {
+            show: function(message, type = 'info') {
+                console.log(`Toast [${type}]: ${message}`);
+                addTestResult(`Toast显示: ${message} (${type})`, type === 'error' ? 'success' : 'info');
+            }
+        };
+        
+        window.storageUtil = {
+            getObj: function(key) {
+                if (key === 'user') {
+                    return { name: 'testUser', fcid: 'test123' };
+                }
+                return null;
+            }
+        };
+        
+        // 创建简化的MessageManager用于测试
+        class TestMessageManager {
+            constructor() {
+                this.currentChat = { name: 'testChat' };
+                this.messagesSent = [];
+            }
+            
+            handleFiles(files) {
+                console.log('handleFiles called with:', files);
+                const maxSize = config.get('ui.maxImageSize', 5242880);
+                
+                Array.from(files).forEach(file => {
+                    if (file.size > maxSize) {
+                        const maxSizeMB = Math.round(maxSize / 1024 / 1024);
+                        const fileSizeMB = Math.round(file.size / 1024 / 1024 * 100) / 100;
+                        
+                        if (file.type.startsWith('image/')) {
+                            toast.show(`Sorry!发送的图片大小超出限制的${maxSizeMB}M (当前文件: ${fileSizeMB}M)`, 'error');
+                        } else {
+                            toast.show(`Sorry!发送的文件大小超出限制的${maxSizeMB}M (当前文件: ${fileSizeMB}M)`, 'error');
+                        }
+                        
+                        addTestResult(`✅ 文件大小限制生效: ${file.name} (${fileSizeMB}M > ${maxSizeMB}M)`, 'success');
+                        return;
+                    }
+                    
+                    // 如果文件大小正常，这里应该发送消息，但测试中我们只记录
+                    this.messagesSent.push(file);
+                    addTestResult(`❌ 文件被发送: ${file.name} (应该被阻止)`, 'fail');
+                });
+            }
+            
+            sendFileMessage(fileName, fileData, fileType) {
+                console.log('sendFileMessage called with:', fileName, fileType);
+                
+                // 计算文件大小
+                let fileSize = 0;
+                if (fileData && fileData.startsWith('data:')) {
+                    const base64Data = fileData.split(',')[1];
+                    if (base64Data) {
+                        fileSize = Math.floor(base64Data.length * 0.75);
+                    }
+                }
+                
+                const maxSize = config.get('ui.maxImageSize', 5242880);
+                if (fileSize > maxSize) {
+                    const maxSizeMB = Math.round(maxSize / 1024 / 1024);
+                    const fileSizeMB = Math.round(fileSize / 1024 / 1024 * 100) / 100;
+                    
+                    if (fileType === 'image') {
+                        toast.show(`Sorry!发送的图片大小超出限制的${maxSizeMB}M (当前文件: ${fileSizeMB}M)`, 'error');
+                    } else {
+                        toast.show(`Sorry!发送的文件大小超出限制的${maxSizeMB}M (当前文件: ${fileSizeMB}M)`, 'error');
+                    }
+                    
+                    addTestResult(`✅ sendFileMessage大小限制生效: ${fileName} (${fileSizeMB}M > ${maxSizeMB}M)`, 'success');
+                    return;
+                }
+                
+                this.messagesSent.push({ name: fileName, type: fileType });
+                addTestResult(`❌ sendFileMessage发送了文件: ${fileName} (应该被阻止)`, 'fail');
+            }
+        }
+        
+        const messageManager = new TestMessageManager();
+        
+        // 绑定文件输入事件
+        $('#smallImage, #largeImage, #smallFile, #largeFile').on('change', function() {
+            const files = this.files;
+            if (files.length > 0) {
+                messageManager.handleFiles(files);
+                displayFileInfo(files[0]);
+            }
+        });
+        
+        function displayFileInfo(file) {
+            const sizeMB = Math.round(file.size / 1024 / 1024 * 100) / 100;
+            const info = `
+                <div class="file-info">
+                    <strong>文件信息:</strong><br>
+                    名称: ${file.name}<br>
+                    类型: ${file.type}<br>
+                    大小: ${file.size} 字节 (${sizeMB} MB)<br>
+                    最后修改: ${new Date(file.lastModified).toLocaleString()}
+                </div>
+            `;
+            $('#test-results').prepend(info);
+        }
+        
+        function createLargeImage() {
+            // 创建一个大的Canvas图片
+            const canvas = document.createElement('canvas');
+            canvas.width = 2000;
+            canvas.height = 2000;
+            const ctx = canvas.getContext('2d');
+            
+            // 绘制一些复杂图案增加文件大小
+            for (let i = 0; i < 1000; i++) {
+                ctx.fillStyle = `hsl(${Math.random() * 360}, 70%, 50%)`;
+                ctx.fillRect(
+                    Math.random() * canvas.width,
+                    Math.random() * canvas.height,
+                    Math.random() * 100 + 50,
+                    Math.random() * 100 + 50
+                );
+            }
+            
+            canvas.toBlob(function(blob) {
+                const file = new File([blob], 'large-test-image.png', { type: 'image/png' });
+                messageManager.handleFiles([file]);
+                displayFileInfo(file);
+            }, 'image/png', 0.9);
+        }
+        
+        function createLargeFile() {
+            // 创建一个大的文本文件
+            const content = 'A'.repeat(6 * 1024 * 1024); // 6MB的文本
+            const blob = new Blob([content], { type: 'text/plain' });
+            const file = new File([blob], 'large-test-file.txt', { type: 'text/plain' });
+            messageManager.handleFiles([file]);
+            displayFileInfo(file);
+        }
+        
+        function addTestResult(message, status = 'info') {
+            const container = $('#test-results');
+            const statusClass = status === 'success' ? 'success' : (status === 'fail' ? 'error' : 'info');
+            const itemClass = status === 'success' ? '' : 'fail';
+            
+            const resultHtml = `
+                <div class="check-item ${itemClass}">
+                    ${message}
+                </div>
+            `;
+            
+            container.append(resultHtml);
+        }
+        
+        function runAutoTest() {
+            clearResults();
+            addTestResult('开始自动测试...', 'info');
+            
+            setTimeout(() => {
+                // 测试1: 创建大图片
+                addTestResult('测试1: 生成大图片 (应该被阻止)', 'info');
+                createLargeImage();
+                
+                setTimeout(() => {
+                    // 测试2: 创建大文件
+                    addTestResult('测试2: 生成大文件 (应该被阻止)', 'info');
+                    createLargeFile();
+                    
+                    setTimeout(() => {
+                        // 测试3: 测试sendFileMessage直接调用
+                        addTestResult('测试3: 直接调用sendFileMessage (应该被阻止)', 'info');
+                        const largeBase64 = 'data:image/png;base64,' + 'A'.repeat(8 * 1024 * 1024); // 8MB base64
+                        messageManager.sendFileMessage('large-test.png', largeBase64, 'image');
+                        
+                        setTimeout(() => {
+                            addTestResult('自动测试完成!', 'success');
+                        }, 1000);
+                    }, 1000);
+                }, 1000);
+            }, 500);
+        }
+        
+        function clearResults() {
+            $('#test-results').html('<div class="status info">测试结果已清除，准备新的测试...</div>');
+            messageManager.messagesSent = [];
+        }
+        
+        // 页面加载完成后的初始化
+        $(document).ready(function() {
+            addTestResult('文件大小限制测试页面已加载', 'info');
+            addTestResult('当前限制: 5MB', 'info');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>移动端模态框间距调试</title>
+    <style>
+        /* ✅ 重置所有默认边距 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden; /* 防止横向滚动 */
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        h1 {
+            text-align: center;
+            color: #07c160;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .test-btn {
+            width: 100%;
+            padding: 15px;
+            background: #07c160;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .debug-panel {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .debug-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #dee2e6;
+        }
+
+        .debug-item:last-child {
+            border-bottom: none;
+        }
+
+        .debug-item strong {
+            color: #07c160;
+        }
+
+        .status-good {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .status-bad {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        /* ✅ 修复后的模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0 !important; /* ✅ 强制 0 */
+            top: 0 !important; /* ✅ 强制 0 */
+            right: 0 !important; /* ✅ 新增：使用 right */
+            bottom: 0 !important; /* ✅ 新增：使用 bottom */
+            width: 100% !important;
+            height: 100% !important;
+            margin: 0 !important; /* ✅ 强制移除 margin */
+            padding: 0 !important; /* ✅ 强制移除 padding */
+            background-color: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15px;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            max-height: calc(100vh - 30px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e5e5e5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .close-modal {
+            color: #666;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+            padding: 5px;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 16px 20px 20px;
+            border-top: 1px solid #e5e5e5;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #07c160;
+            color: white;
+        }
+
+        .visual-test {
+            background: #e3f2fd;
+            border: 2px dashed #2196f3;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .visual-test h3 {
+            margin: 0 0 10px 0;
+            color: #1976d2;
+            font-size: 14px;
+        }
+
+        .visual-test p {
+            margin: 5px 0;
+            font-size: 12px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 移动端模态框间距调试</h1>
+
+        <div class="info-box">
+            <strong>问题诊断：</strong><br>
+            如果移动端还有白色间距，可能原因：<br>
+            1. html/body 有默认 margin/padding<br>
+            2. 视口设置问题<br>
+            3. CSS 优先级被覆盖<br>
+            4. 浏览器缩放不是 100%
+        </div>
+
+        <button class="test-btn" onclick="showModal()">🧪 打开模态框测试</button>
+
+        <div class="visual-test">
+            <h3>👀 视觉检查清单</h3>
+            <p>✅ 灰色背景应该完全贴合屏幕所有边缘</p>
+            <p>✅ 不应该看到任何白色/紫色间隙</p>
+            <p>✅ 白色模态框应该与边缘保持 15px 距离</p>
+        </div>
+
+        <div class="debug-panel">
+            <div class="debug-item">
+                <span>视口宽度:</span>
+                <strong id="viewportWidth">-</strong>
+            </div>
+            <div class="debug-item">
+                <span>视口高度:</span>
+                <strong id="viewportHeight">-</strong>
+            </div>
+            <div class="debug-item">
+                <span>body margin:</span>
+                <strong id="bodyMargin">-</strong>
+            </div>
+            <div class="debug-item">
+                <span>body padding:</span>
+                <strong id="bodyPadding">-</strong>
+            </div>
+            <div class="debug-item">
+                <span>html margin:</span>
+                <strong id="htmlMargin">-</strong>
+            </div>
+            <div class="debug-item">
+                <span>html padding:</span>
+                <strong id="htmlPadding">-</strong>
+            </div>
+            <div class="debug-item">
+                <span>浏览器缩放:</span>
+                <strong id="zoom">-</strong>
+            </div>
+            <div class="debug-item">
+                <span>设备像素比:</span>
+                <strong id="dpr">-</strong>
+            </div>
+            <div class="debug-item">
+                <span>模态框状态:</span>
+                <strong id="modalStatus">未打开</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="testModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>测试模态框</h3>
+                <span class="close-modal" onclick="hideModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p><strong style="color: #07c160;">✅ 检查要点：</strong></p>
+                <ol style="padding-left: 20px; line-height: 1.8;">
+                    <li>灰色背景是否贴合<strong>左边缘</strong>？</li>
+                    <li>灰色背景是否贴合<strong>右边缘</strong>？</li>
+                    <li>灰色背景是否贴合<strong>顶部</strong>？</li>
+                    <li>灰色背景是否贴合<strong>底部</strong>？</li>
+                </ol>
+                <p style="margin-top: 15px;"><strong>如果还有间距：</strong></p>
+                <p style="font-size: 14px;">查看下方调试信息，截图发给我</p>
+                
+                <div id="modalDebug" style="background: #f8f9fa; padding: 10px; margin-top: 15px; border-radius: 4px; font-size: 12px; font-family: monospace;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="hideModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showModal() {
+            const modal = document.getElementById('testModal');
+            modal.style.display = 'flex';
+            
+            updateModalDebugInfo();
+            document.getElementById('modalStatus').textContent = '已打开';
+            document.getElementById('modalStatus').className = 'status-good';
+        }
+
+        function hideModal() {
+            const modal = document.getElementById('testModal');
+            modal.style.display = 'none';
+            
+            document.getElementById('modalStatus').textContent = '已关闭';
+            document.getElementById('modalStatus').className = '';
+        }
+
+        // 点击背景关闭
+        document.getElementById('testModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                hideModal();
+            }
+        });
+
+        // 更新调试信息
+        function updateDebugInfo() {
+            const bodyStyle = window.getComputedStyle(document.body);
+            const htmlStyle = window.getComputedStyle(document.documentElement);
+            
+            document.getElementById('viewportWidth').textContent = window.innerWidth + 'px';
+            document.getElementById('viewportHeight').textContent = window.innerHeight + 'px';
+            document.getElementById('bodyMargin').textContent = bodyStyle.margin;
+            document.getElementById('bodyPadding').textContent = bodyStyle.padding;
+            document.getElementById('htmlMargin').textContent = htmlStyle.margin;
+            document.getElementById('htmlPadding').textContent = htmlStyle.padding;
+            document.getElementById('zoom').textContent = Math.round(window.devicePixelRatio * 100) + '%';
+            document.getElementById('dpr').textContent = window.devicePixelRatio;
+        }
+
+        function updateModalDebugInfo() {
+            const modal = document.getElementById('testModal');
+            const modalStyle = window.getComputedStyle(modal);
+            const rect = modal.getBoundingClientRect();
+            
+            const debugInfo = `
+模态框计算样式:
+- left: ${modalStyle.left}
+- top: ${modalStyle.top}
+- right: ${modalStyle.right}
+- bottom: ${modalStyle.bottom}
+- width: ${modalStyle.width}
+- height: ${modalStyle.height}
+- margin: ${modalStyle.margin}
+- padding: ${modalStyle.padding}
+
+模态框位置信息:
+- rect.left: ${rect.left}px
+- rect.top: ${rect.top}px
+- rect.right: ${rect.right}px
+- rect.bottom: ${rect.bottom}px
+- rect.width: ${rect.width}px
+- rect.height: ${rect.height}px
+
+视口信息:
+- window.innerWidth: ${window.innerWidth}px
+- window.innerHeight: ${window.innerHeight}px
+
+间距检查:
+- 左边距: ${rect.left}px ${rect.left === 0 ? '✅' : '❌'}
+- 右边距: ${window.innerWidth - rect.right}px ${rect.right === window.innerWidth ? '✅' : '❌'}
+- 顶部边距: ${rect.top}px ${rect.top === 0 ? '✅' : '❌'}
+- 底部边距: ${window.innerHeight - rect.bottom}px ${rect.bottom === window.innerHeight ? '✅' : '❌'}
+            `.trim();
+            
+            document.getElementById('modalDebug').textContent = debugInfo;
+        }
+
+        // 初始化和更新
+        updateDebugInfo();
+        window.addEventListener('resize', updateDebugInfo);
+        window.addEventListener('orientationchange', updateDebugInfo);
+    </script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录遮罩修复测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success { background: #d4edda; color: #155724; }
+        .warning { background: #fff3cd; color: #856404; }
+        .error { background: #f8d7da; color: #721c24; }
+        .log {
+            background: #f1f1f1;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>登录遮罩层修复测试</h1>
+        
+        <div class="test-section">
+            <h3>测试场景</h3>
+            <button class="btn" onclick="testAutoLogin()">测试自动登录</button>
+            <button class="btn" onclick="testPageRefresh()">测试页面刷新</button>
+            <button class="btn" onclick="testClearStorage()">清除存储测试</button>
+            <button class="btn" onclick="simulateLoginProcess()">模拟登录过程</button>
+        </div>
+        
+        <div class="test-section">
+            <h3>当前状态</h3>
+            <div id="statusDisplay" class="status">准备就绪</div>
+            <div id="userInfo"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>测试日志</h3>
+            <div id="testLog" class="log"></div>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logElement = document.getElementById('testLog');
+            const className = type === 'error' ? 'error' : type === 'warning' ? 'warning' : '';
+            logElement.innerHTML += `<div class="${className}">[${timestamp}] ${message}</div>`;
+            logElement.scrollTop = logElement.scrollHeight;
+            console.log(`[${timestamp}] ${message}`);
+        }
+        
+        function updateStatus(message, type = 'success') {
+            const statusElement = document.getElementById('statusDisplay');
+            statusElement.textContent = message;
+            statusElement.className = `status ${type}`;
+        }
+        
+        function updateUserInfo() {
+            const user = localStorage.getItem('user');
+            const userInfoElement = document.getElementById('userInfo');
+            if (user) {
+                try {
+                    const userObj = JSON.parse(user);
+                    userInfoElement.innerHTML = `
+                        <p><strong>用户名:</strong> ${userObj.name}</p>
+                        <p><strong>角色:</strong> ${userObj.role}</p>
+                        <p><strong>头像:</strong> ${userObj.img}</p>
+                    `;
+                } catch (error) {
+                    userInfoElement.innerHTML = '<p>用户数据解析失败</p>';
+                }
+            } else {
+                userInfoElement.innerHTML = '<p>未登录</p>';
+            }
+        }
+        
+        function testAutoLogin() {
+            log('开始测试自动登录...');
+            
+            // 模拟普通用户页面的自动登录过程
+            localStorage.removeItem('user');
+            updateUserInfo();
+            
+            setTimeout(() => {
+                // 模拟自动创建用户
+                const randomUser = {
+                    name: 'TestUser' + Math.floor(Math.random() * 1000),
+                    role: 'user',
+                    img: 'img/pic1.jpg',
+                    fcid: 'FC' + Math.floor(Math.random() * 10000)
+                };
+                
+                localStorage.setItem('user', JSON.stringify(randomUser));
+                updateUserInfo();
+                updateStatus('自动登录成功', 'success');
+                log('✅ 自动登录完成，用户: ' + randomUser.name);
+            }, 100);
+        }
+        
+        function testPageRefresh() {
+            log('模拟页面刷新...');
+            
+            // 检查当前用户状态
+            const currentUser = localStorage.getItem('user');
+            if (currentUser) {
+                log('✅ 用户已登录，页面刷新应该保持登录状态');
+                updateStatus('页面刷新模拟完成', 'success');
+            } else {
+                log('⚠️ 用户未登录，将触发自动登录');
+                testAutoLogin();
+            }
+            
+            updateUserInfo();
+        }
+        
+        function testClearStorage() {
+            log('清除用户存储...');
+            localStorage.removeItem('user');
+            updateUserInfo();
+            updateStatus('存储已清除', 'warning');
+            log('✅ 用户数据已清除');
+        }
+        
+        function simulateLoginProcess() {
+            log('模拟完整的登录过程...');
+            
+            // 步骤1: 隐藏登录界面
+            log('步骤1: 隐藏登录界面');
+            
+            // 步骤2: 创建用户
+            setTimeout(() => {
+                log('步骤2: 创建用户对象');
+                const user = {
+                    name: 'SimulatedUser',
+                    role: 'user',
+                    img: 'img/pic2.jpg',
+                    fcid: 'FC12345'
+                };
+                
+                // 步骤3: 保存用户
+                setTimeout(() => {
+                    log('步骤3: 保存用户数据');
+                    localStorage.setItem('user', JSON.stringify(user));
+                    updateUserInfo();
+                    
+                    // 步骤4: 显示主界面
+                    setTimeout(() => {
+                        log('步骤4: 显示主界面');
+                        updateStatus('登录过程模拟完成', 'success');
+                    }, 50);
+                }, 50);
+            }, 100);
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            log('页面加载完成，初始化测试环境');
+            updateUserInfo();
+            updateStatus('测试环境就绪');
+            
+            // 检查是否有遮罩层问题
+            setTimeout(() => {
+                const loginElement = document.querySelector('#login');
+                if (loginElement) {
+                    const isVisible = loginElement.style.display !== 'none' && 
+                                    loginElement.style.visibility !== 'hidden' &&
+                                    loginElement.style.opacity !== '0';
+                    if (isVisible) {
+                        log('⚠️ 检测到登录界面可能可见，存在遮罩问题', 'warning');
+                        updateStatus('检测到遮罩问题', 'warning');
+                    } else {
+                        log('✅ 登录界面正确隐藏', 'success');
+                    }
+                } else {
+                    log('ℹ️ 未找到登录界面元素');
+                }
+            }, 500);
+        });
+        
+        // 监听存储变化
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'user') {
+                log('检测到用户数据变化');
+                updateUserInfo();
+            }
+        });
+    </script>
+</body>
+</html>

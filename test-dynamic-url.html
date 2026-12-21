@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>动态URL获取测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #results {
+            margin-top: 20px;
+        }
+        .url-display {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            word-break: break-all;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 动态URL获取测试</h1>
+        <p>此页面用于测试 URL Helper 工具的动态地址获取功能</p>
+        
+        <div>
+            <button onclick="testUrlHelper()">测试 URL Helper</button>
+            <button onclick="testConfigLoading()">测试配置加载</button>
+            <button onclick="testSocketConnection()">测试Socket连接</button>
+            <button onclick="clearResults()">清除结果</button>
+        </div>
+        
+        <div id="results"></div>
+    </div>
+
+    <!-- 加载必要的脚本 -->
+    <script src="js/utils/storage.js"></script>
+    <script src="js/utils/logger.js"></script>
+    <script src="js/utils/config.js"></script>
+    <script src="js/utils/urlHelper.js"></script>
+
+    <script>
+        function addResult(message, type = 'info') {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test-result ${type}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}:</strong> ${message}`;
+            results.appendChild(div);
+        }
+
+        function addUrlDisplay(label, url) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = 'url-display';
+            div.innerHTML = `<strong>${label}:</strong><br>${url}`;
+            results.appendChild(div);
+        }
+
+        function testUrlHelper() {
+            addResult('开始测试 URL Helper...', 'info');
+            
+            try {
+                // 测试基础URL获取
+                if (typeof urlHelper !== 'undefined' && urlHelper) {
+                    addResult('✅ URL Helper 对象存在', 'success');
+                    
+                    // 测试各个方法
+                    const baseUrl = urlHelper.getBaseUrl();
+                    addResult(`✅ getBaseUrl() 成功`, 'success');
+                    addUrlDisplay('Base URL', baseUrl);
+                    
+                    const apiUrl = urlHelper.getApiUrl('/config/test.json');
+                    addResult(`✅ getApiUrl() 成功`, 'success');
+                    addUrlDisplay('API URL', apiUrl);
+                    
+                    const socketUrl = urlHelper.getSocketUrl();
+                    addResult(`✅ getSocketUrl() 成功`, 'success');
+                    addUrlDisplay('Socket URL', socketUrl);
+                    
+                    const configUrl = urlHelper.getConfigUrl('admin.json');
+                    addResult(`✅ getConfigUrl() 成功`, 'success');
+                    addUrlDisplay('Config URL', configUrl);
+                    
+                    const fileUrl = urlHelper.getFileUrl('test.jpg');
+                    addResult(`✅ getFileUrl() 成功`, 'success');
+                    addUrlDisplay('File URL', fileUrl);
+                    
+                    // 测试同源检查
+                    const isSameOrigin = urlHelper.isSameOrigin(baseUrl);
+                    addResult(`✅ isSameOrigin() 结果: ${isSameOrigin}`, 'success');
+                    
+                    // 测试路径解析
+                    const resolvedPath = urlHelper.resolvePath('/api/test');
+                    addResult(`✅ resolvePath() 成功`, 'success');
+                    addUrlDisplay('Resolved Path', resolvedPath);
+                    
+                } else {
+                    addResult('❌ URL Helper 对象不存在', 'error');
+                }
+                
+            } catch (error) {
+                addResult(`❌ 测试过程中发生错误: ${error.message}`, 'error');
+            }
+        }
+
+        function testConfigLoading() {
+            addResult('开始测试配置加载...', 'info');
+            
+            try {
+                // 模拟配置加载
+                if (typeof window.AppConfig !== 'undefined') {
+                    addResult('✅ AppConfig 存在', 'success');
+                    
+                    if (window.AppConfig.serverUrl) {
+                        addResult(`⚠️ AppConfig.serverUrl 仍有值: ${window.AppConfig.serverUrl}`, 'error');
+                    } else {
+                        addResult('✅ AppConfig.serverUrl 已清空，将使用动态获取', 'success');
+                    }
+                } else {
+                    addResult('ℹ️ AppConfig 不存在，这是正常的', 'info');
+                }
+                
+                // 测试实际配置获取
+                const dynamicUrl = urlHelper.getBaseUrl();
+                addResult(`✅ 动态获取的URL: ${dynamicUrl}`, 'success');
+                
+                // 验证URL格式
+                try {
+                    const urlObj = new URL(dynamicUrl);
+                    addResult(`✅ URL格式有效: ${urlObj.protocol}//${urlObj.host}`, 'success');
+                } catch (error) {
+                    addResult(`❌ URL格式无效: ${error.message}`, 'error');
+                }
+                
+            } catch (error) {
+                addResult(`❌ 配置测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        function testSocketConnection() {
+            addResult('开始测试Socket连接配置...', 'info');
+            
+            try {
+                // 测试Socket URL生成
+                const socketUrl = urlHelper.getSocketUrl();
+                addResult(`✅ Socket URL: ${socketUrl}`, 'success');
+                
+                // 验证协议
+                if (socketUrl.startsWith('ws://') || socketUrl.startsWith('wss://')) {
+                    addResult('✅ Socket URL 协议正确', 'success');
+                } else {
+                    addResult('❌ Socket URL 协议不正确', 'error');
+                }
+                
+                // 检查是否与当前页面同源
+                const isSameOrigin = urlHelper.isSameOrigin(socketUrl.replace(/^wss?:\/\//, 'https://'));
+                addResult(`✅ Socket同源检查: ${isSameOrigin}`, 'success');
+                
+            } catch (error) {
+                addResult(`❌ Socket测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        // 页面加载完成后自动运行测试
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                addResult('页面加载完成，开始自动测试...', 'info');
+                testUrlHelper();
+                testConfigLoading();
+                testSocketConnection();
+                
+                addResult('🎉 所有测试完成！', 'success');
+                addResult('📝 测试结果说明:', 'info');
+                addResult('- 如果所有测试都显示 ✅，说明动态URL获取配置正常', 'info');
+                addResult('- 现在可以在任何环境中使用，无需修改配置文件', 'info');
+                addResult('- 支持本地开发(localhost)、测试环境和生产环境', 'info');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

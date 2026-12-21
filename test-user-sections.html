@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户列表分组测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .page-header h1 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .demo-panel {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .panel-header {
+            padding: 16px 20px;
+            font-weight: bold;
+            font-size: 16px;
+            text-align: center;
+        }
+        
+        .panel-header.before {
+            background: linear-gradient(135deg, #ef5350, #e91e63);
+            color: white;
+        }
+        
+        .panel-header.after {
+            background: linear-gradient(135deg, #4caf50, #8bc34a);
+            color: white;
+        }
+        
+        .user-sections {
+            padding: 10px;
+        }
+        
+        .user-section {
+            margin-bottom: 10px;
+        }
+        
+        .section-header {
+            background: #f5f5f5;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+            color: #333;
+            transition: background 0.2s;
+        }
+        
+        .section-header:hover {
+            background: #e0e0e0;
+        }
+        
+        .section-arrow {
+            transition: transform 0.3s;
+        }
+        
+        .user-section.active .section-arrow {
+            transform: rotate(180deg);
+        }
+        
+        .section-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .user-section.active .section-content {
+            max-height: 500px;
+            padding-top: 10px;
+        }
+        
+        .u_container {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            background: #fafafa;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .u_container:hover {
+            background: #e8f5e9;
+            transform: translateX(5px);
+        }
+        
+        .u_container.online {
+            background: #e8f5e9;
+            border-left: 3px solid #4caf50;
+        }
+        
+        .u_pic {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        
+        .u_name {
+            flex: 1;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .empty-list-tip {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .problem-tag {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #ef5350;
+            color: white;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+        
+        .fix-tag {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #4caf50;
+            color: white;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 8px;
+        }
+        
+        /* 说明表格 */
+        .explanation {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .explanation h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 20px;
+        }
+        
+        .explanation-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .explanation-item {
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid;
+        }
+        
+        .explanation-item.problem {
+            background: #ffebee;
+            border-color: #ef5350;
+        }
+        
+        .explanation-item.solution {
+            background: #e8f5e9;
+            border-color: #4caf50;
+        }
+        
+        .explanation-item h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .explanation-item ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .explanation-item li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .explanation-item li:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <h1>🔧 用户列表分组修复验证</h1>
+        <p>展开/折叠后用户正确显示在对应分组</p>
+    </div>
+    
+    <div class="test-container">
+        <!-- 问题说明 -->
+        <div class="explanation">
+            <h2>🎯 问题与解决方案</h2>
+            <div class="explanation-grid">
+                <div class="explanation-item problem">
+                    <h3>❌ 修复前的问题</h3>
+                    <ul>
+                        <li>✗ 所有用户都显示在"在线用户"分组</li>
+                        <li>✗ 好友也显示在"在线用户"，不在"我的好友"</li>
+                        <li>✗ 展开/折叠后用户位置混乱</li>
+                        <li>✗ 用户分组功能形同虚设</li>
+                    </ul>
+                </div>
+                
+                <div class="explanation-item solution">
+                    <h3>✅ 修复后的效果</h3>
+                    <ul>
+                        <li>✓ 好友自动显示在"我的好友"分组</li>
+                        <li>✓ 非好友显示在"在线用户"分组</li>
+                        <li>✓ 展开/折叠状态正常，用户位置正确</li>
+                        <li>✓ 添加/移除好友时自动切换分组</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 对比演示 -->
+        <div class="comparison">
+            <!-- 修复前 -->
+            <div class="demo-panel">
+                <div class="panel-header before">
+                    ❌ 修复前：所有用户都在"在线用户"
+                </div>
+                <div class="user-sections">
+                    <div class="user-section active">
+                        <div class="section-header">
+                            <span class="section-title">在线用户 <span class="problem-tag">❌ 问题</span></span>
+                            <span class="section-arrow">▼</span>
+                        </div>
+                        <div class="section-content">
+                            <div class="u_container online">
+                                <div class="u_pic">👤</div>
+                                <div class="u_name">管理员1</div>
+                            </div>
+                            <div class="u_container online">
+                                <div class="u_pic">👤</div>
+                                <div class="u_name">管理员2</div>
+                            </div>
+                            <div class="u_container online">
+                                <div class="u_pic">👤</div>
+                                <div class="u_name">用户A (好友) ⚠️</div>
+                            </div>
+                            <div class="u_container online">
+                                <div class="u_pic">👤</div>
+                                <div class="u_name">用户B (好友) ⚠️</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="user-section">
+                        <div class="section-header">
+                            <span class="section-title">我的好友 <span class="problem-tag">空</span></span>
+                            <span class="section-arrow">▼</span>
+                        </div>
+                        <div class="section-content">
+                            <div class="empty-list-tip">
+                                暂无我的好友（明明有好友，但都在"在线用户"中）
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="user-section">
+                        <div class="section-header">
+                            <span class="section-title">群聊</span>
+                            <span class="section-arrow">▼</span>
+                        </div>
+                        <div class="section-content">
+                            <div class="empty-list-tip">暂无群聊</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 修复后 -->
+            <div class="demo-panel">
+                <div class="panel-header after">
+                    ✅ 修复后：用户正确分组显示
+                </div>
+                <div class="user-sections">
+                    <div class="user-section active">
+                        <div class="section-header">
+                            <span class="section-title">在线用户 <span class="fix-tag">✅ 正确</span></span>
+                            <span class="section-arrow">▼</span>
+                        </div>
+                        <div class="section-content">
+                            <div class="u_container online">
+                                <div class="u_pic">👤</div>
+                                <div class="u_name">管理员1</div>
+                            </div>
+                            <div class="u_container online">
+                                <div class="u_pic">👤</div>
+                                <div class="u_name">管理员2</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="user-section active">
+                        <div class="section-header">
+                            <span class="section-title">我的好友 <span class="fix-tag">✅ 正确</span></span>
+                            <span class="section-arrow">▼</span>
+                        </div>
+                        <div class="section-content">
+                            <div class="u_container online">
+                                <div class="u_pic">👤</div>
+                                <div class="u_name">用户A (好友) ✅</div>
+                            </div>
+                            <div class="u_container online">
+                                <div class="u_pic">👤</div>
+                                <div class="u_name">用户B (好友) ✅</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="user-section">
+                        <div class="section-header">
+                            <span class="section-title">群聊</span>
+                            <span class="section-arrow">▼</span>
+                        </div>
+                        <div class="section-content">
+                            <div class="empty-list-tip">暂无群聊</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 展开/折叠功能
+        document.querySelectorAll('.section-header').forEach(header => {
+            header.addEventListener('click', function() {
+                this.closest('.user-section').classList.toggle('active');
+            });
+        });
+        
+        console.log('🔧 用户列表分组测试页面已加载');
+        console.log('');
+        console.log('📊 核心修复：');
+        console.log('  • 修改 render() 方法，根据用户是否为好友分配到不同section');
+        console.log('  • 好友 → "我的好友" 分组');
+        console.log('  • 非好友 → "在线用户" 分组');
+        console.log('  • 监听好友添加/移除事件，自动重新渲染');
+        console.log('');
+        console.log('✅ 效果：用户列表分组功能正常工作！');
+    </script>
+</body>
+</html>

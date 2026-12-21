@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试自动选择管理员功能</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f7fa;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .test-section {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .test-section h2 {
+            color: #34495e;
+            margin-top: 0;
+            font-size: 20px;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+        
+        .problem-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .solution-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        
+        .code-box {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-x: auto;
+        }
+        
+        .flow-diagram {
+            background: #e3f2fd;
+            border: 2px solid #2196F3;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .flow-step {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .flow-step .step-num {
+            background: #2196F3;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .flow-step .step-content {
+            flex: 1;
+        }
+        
+        .arrow {
+            text-align: center;
+            color: #2196F3;
+            font-size: 24px;
+            margin: 5px 0;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+            color: #856404;
+        }
+        
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .warning {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        
+        .checklist {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checklist li {
+            padding: 8px 0;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        .checklist li:last-child {
+            border-bottom: none;
+        }
+        
+        .checklist li::before {
+            content: '✅ ';
+            margin-right: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 普通用户自动选择管理员功能诊断</h1>
+
+    <div class="test-section">
+        <h2>❌ 问题描述</h2>
+        <div class="problem-box">
+            <strong>用户反馈：</strong>普通用户登录后没有默认选中管理员，无法与管理员正常对话。
+            <br><br>
+            <strong>控制台日志：</strong>
+            <div class="code-box">
+[FreeChat][18:37:11][WARN] No online admins available for auto-selection.
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>🔎 问题分析</h2>
+        
+        <h3>原始代码流程</h3>
+        <div class="flow-diagram">
+            <div class="flow-step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <strong>用户登录</strong> → 普通用户登录成功
+                </div>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="flow-step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <strong>接收在线用户列表</strong> → <code>updateOnlineUsers()</code> 被调用
+                </div>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="flow-step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <strong>触发自动选择</strong> → <code>autoSelectAdminForUser()</code> 被调用
+                </div>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="flow-step">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <strong class="error">❌ 触发事件但无监听器</strong> → <code>eventBus.emit('user:auto-select', {...})</code>
+                </div>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="flow-step">
+                <div class="step-num">5</div>
+                <div class="step-content">
+                    <strong class="error">❌ 事件丢失</strong> → 没有任何代码监听 <span class="highlight">user:auto-select</span> 事件
+                </div>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="flow-step">
+                <div class="step-num">6</div>
+                <div class="step-content">
+                    <strong class="error">❌ 用户未被选中</strong> → 普通用户界面空白，无法对话
+                </div>
+            </div>
+        </div>
+
+        <h3>根本原因</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>文件</th>
+                    <th>问题</th>
+                    <th>影响</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>userlist.js</code></td>
+                    <td>触发 <code>user:auto-select</code> 事件</td>
+                    <td>✅ 正常工作</td>
+                </tr>
+                <tr>
+                    <td><code>events.js</code></td>
+                    <td><span class="error">❌ 没有监听该事件</span></td>
+                    <td><span class="error">❌ 事件丢失</span></td>
+                </tr>
+                <tr>
+                    <td>最终结果</td>
+                    <td colspan="2"><span class="error">❌ 用户不会被自动选中</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="test-section">
+        <h2>✅ 解决方案</h2>
+        
+        <div class="solution-box">
+            <strong>修复方法：</strong>在 <code>events.js</code> 中添加 EventBus 监听器，接收并处理 <code>user:auto-select</code> 事件。
+        </div>
+
+        <h3>代码修改</h3>
+        
+        <h4>1️⃣ 修改 <code>bindAll()</code> 方法</h4>
+        <div class="code-box">
+<strong>修改前：</strong>
+bindAll() {
+    this.bindWindowControls();
+    this.bindUserInteractions();
+    this.bindMessageEvents();
+    this.bindModalEvents();
+    this.bindSearchEvents();
+    this.bindMobileEvents();
+    this.preventPageRefresh();  // ❌ 缺少 EventBus 监听
+}
+
+<strong>修改后：</strong>
+bindAll() {
+    this.bindWindowControls();
+    this.bindUserInteractions();
+    this.bindMessageEvents();
+    this.bindModalEvents();
+    this.bindSearchEvents();
+    this.bindMobileEvents();
+    this.bindEventBusListeners();  // ✅ 新增
+    this.preventPageRefresh();
+}
+        </div>
+
+        <h4>2️⃣ 新增 <code>bindEventBusListeners()</code> 方法</h4>
+        <div class="code-box">
+/**
+ * Binds EventBus listeners for internal events.
+ */
+bindEventBusListeners() {
+    if (typeof eventBus === 'undefined') {
+        logger.warn('⚠️ EventBus not available');
+        return;
+    }
+
+    // 监听自动选择事件
+    eventBus.on('user:auto-select', (data) => {
+        logger.debug('📡 Received user:auto-select event:', data);
+        
+        if (data && data.userName && data.element) {
+            const $container = data.element;
+            
+            // 使用现有的 handleUserClick 方法选中用户
+            this.handleUserClick($container, false);
+            
+            logger.info(`✅ Auto-selected admin "${data.userName}"`);
+        }
+    });
+
+    logger.info('  ✅ EventBus listeners bound.');
+}
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>🎯 修复后的流程</h2>
+        
+        <div class="flow-diagram">
+            <div class="flow-step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <strong>用户登录</strong> → 普通用户登录成功
+                </div>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="flow-step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <strong>接收在线用户列表</strong> → <code>updateOnlineUsers()</code>
+                </div>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="flow-step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <strong>触发自动选择</strong> → <code>autoSelectAdminForUser()</code>
+                </div>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="flow-step">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <strong class="success">✅ 触发事件</strong> → <code>eventBus.emit('user:auto-select', {...})</code>
+                </div>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="flow-step">
+                <div class="step-num">5</div>
+                <div class="step-content">
+                    <strong class="success">✅ 监听器接收事件</strong> → <code>bindEventBusListeners()</code> 中的监听器被触发
+                </div>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="flow-step">
+                <div class="step-num">6</div>
+                <div class="step-content">
+                    <strong class="success">✅ 执行选择操作</strong> → <code>handleUserClick($container, false)</code>
+                </div>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="flow-step">
+                <div class="step-num">7</div>
+                <div class="step-content">
+                    <strong class="success">✅ 切换聊天</strong> → <code>messageManager.switchChat(selectedUser)</code>
+                </div>
+            </div>
+            <div class="arrow">↓</div>
+            <div class="flow-step">
+                <div class="step-num">8</div>
+                <div class="step-content">
+                    <strong class="success">✅ 用户自动选中管理员</strong> → 可以正常对话
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h2>📋 修改文件清单</h2>
+        
+        <ul class="checklist">
+            <li><strong>js/core/events.js</strong> - 添加 EventBus 监听器</li>
+        </ul>
+
+        <h3>修改详情</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>修改项</th>
+                    <th>位置</th>
+                    <th>说明</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>新增方法调用</td>
+                    <td><code>bindAll()</code></td>
+                    <td>添加 <code>this.bindEventBusListeners()</code></td>
+                </tr>
+                <tr>
+                    <td>新增方法</td>
+                    <td>第385行前</td>
+                    <td>完整的 <code>bindEventBusListeners()</code> 方法</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="test-section">
+        <h2>🧪 测试方法</h2>
+        
+        <h3>步骤1：准备测试环境</h3>
+        <ol>
+            <li>确保服务器正在运行</li>
+            <li>确保至少有一个管理员在线</li>
+        </ol>
+
+        <h3>步骤2：测试流程</h3>
+        <ol>
+            <li><strong>清除浏览器缓存</strong> → 刷新页面确保加载新代码</li>
+            <li><strong>以普通用户身份登录</strong> → 输入用户名（非admin）</li>
+            <li><strong>观察界面</strong> → 应该自动选中第一个管理员</li>
+            <li><strong>检查控制台</strong> → 应该看到以下日志：
+                <div class="code-box">
+📡 Received user:auto-select event: {userName: "admin", element: ...}
+Selected user: admin
+✅ Auto-selected admin "admin" for user.
+                </div>
+            </li>
+            <li><strong>发送消息</strong> → 应该能正常发送给管理员</li>
+        </ol>
+
+        <h3>预期结果</h3>
+        <ul class="checklist">
+            <li>用户列表中第一个管理员被高亮显示（<code>.selected</code> 类）</li>
+            <li>聊天标题显示管理员名称</li>
+            <li>可以正常发送和接收消息</li>
+            <li>控制台无错误，只有成功日志</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>🎯 技术要点</h2>
+        
+        <h3>EventBus 事件驱动架构</h3>
+        <div class="code-box">
+<strong>发布者（userlist.js）：</strong>
+eventBus.emit('user:auto-select', {
+    userName: adminName,
+    element: $adminContainer
+});
+
+<strong>订阅者（events.js）：</strong>
+eventBus.on('user:auto-select', (data) => {
+    this.handleUserClick(data.element, false);
+});
+        </div>
+
+        <h3>优势</h3>
+        <ul>
+            <li>✅ <strong>解耦合</strong>：userListManager 不需要知道 eventBinder 的存在</li>
+            <li>✅ <strong>可扩展</strong>：可以轻松添加更多事件监听器</li>
+            <li>✅ <strong>可维护</strong>：事件处理逻辑集中在 events.js</li>
+            <li>✅ <strong>灵活性</strong>：可以有多个订阅者监听同一事件</li>
+        </ul>
+    </div>
+
+    <div class="test-section">
+        <h2>✅ 总结</h2>
+        
+        <div class="solution-box">
+            <strong>问题：</strong>普通用户登录后没有默认选中管理员<br>
+            <strong>原因：</strong><code>user:auto-select</code> 事件被触发但没有监听器<br>
+            <strong>解决：</strong>在 <code>events.js</code> 添加 <code>bindEventBusListeners()</code> 方法<br>
+            <strong>效果：</strong>普通用户登录后自动选中第一个在线管理员，可以正常对话
+        </div>
+
+        <h3>代码改动统计</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>项目</th>
+                    <th>数量</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>修改文件</td>
+                    <td>1 个</td>
+                </tr>
+                <tr>
+                    <td>新增方法</td>
+                    <td>1 个（<code>bindEventBusListeners</code>）</td>
+                </tr>
+                <tr>
+                    <td>修改方法</td>
+                    <td>1 个（<code>bindAll</code>）</td>
+                </tr>
+                <tr>
+                    <td>新增代码</td>
+                    <td>约30行</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        console.log('🧪 自动选择管理员功能测试页面');
+        console.log('📋 问题：普通用户登录后没有默认选中管理员');
+        console.log('✅ 解决：添加 EventBus 监听器处理 user:auto-select 事件');
+        console.log('🔧 修改文件：js/core/events.js');
+        console.log('');
+        console.log('测试步骤：');
+        console.log('1. 以普通用户身份登录');
+        console.log('2. 检查是否自动选中管理员');
+        console.log('3. 尝试发送消息');
+        console.log('4. 查看控制台日志');
+    </script>
+</body>
+</html>

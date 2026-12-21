@@ -1,0 +1,9 @@
+{
+  "name": "freechat-worker",
+  "compatibility_date": "2025-11-26",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "worker.js",
+  "build": {
+    "command": "echo 'Build complete'"
+  }
+}

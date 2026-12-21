@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Free Chat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="Free Chat">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="img/pic1.jpg">
+    <link rel="manifest" href="manifest.webmanifest">
+    <!-- 拆分的CSS文件 -->
+    <link href="css/variables.css" type="text/css" rel="stylesheet" />
+    <link href="css/login.css" type="text/css" rel="stylesheet" />
+    <link href="css/layout.css" type="text/css" rel="stylesheet" />
+    <link href="css/user-list.css" type="text/css" rel="stylesheet" />
+    <link href="css/chat.css" type="text/css" rel="stylesheet" />
+    <link href="css/input.css" type="text/css" rel="stylesheet" />
+    <link href="css/modal.css" type="text/css" rel="stylesheet" />
+
+    <link href="css/upload.css" type="text/css" rel="stylesheet" />
+    <link href="css/paste-image.css" type="text/css" rel="stylesheet" />
+    <link href="css/toast.css" type="text/css" rel="stylesheet" />
+    <link href="css/animations.css" type="text/css" rel="stylesheet" />
+    <link href="css/mobile.css" type="text/css" rel="stylesheet" />
+    <link href="css/drag-drop.css" type="text/css" rel="stylesheet" />
+    <link href="css/apple-input-fix.css" type="text/css" rel="stylesheet" />
+    <link href="public/animate.css" type="text/css" rel='stylesheet' />
+    
+    <!-- 普通用户页面专用样式 -->
+    <style>
+        /* 禁用关闭按钮 */
+        .close-btn {
+            pointer-events: none !important;
+            opacity: 0.3 !important;
+            cursor: not-allowed !important;
+        }
+        
+        /* 可选：隐藏关闭按钮 */
+        /* .close-btn {
+            display: none !important;
+        } */
+    </style>
+    
+        <!-- 添加一个标识变量，明确表示这是admin页面 -->
+    <script>
+        //管理员登陆页面
+        window.IS_ADMIN_PAGE = false;
+    </script>
+    <!-- 第三方库 -->
+    <script src="public/socket.io.js"></script>
+    <script src="public/jquery.js"></script>
+    <script src="public/lodash.min.js"></script>
+    
+    <!-- 核心工具类（基础依赖） -->
+    <script src="js/utils/logger.js"></script>
+    <script src="js/utils/errorHandler.js"></script>
+    <script src="js/utils/storage.js"></script>
+    <script src="js/utils/toast.js"></script>
+    <script src="js/utils/urlHelper.js"></script>
+    
+    <!-- 统一配置管理系统（必须在性能监控和内存管理之前） -->
+    <script src="js/config/unified-config.js"></script>
+    <script src="js/utils/unified-logger.js"></script>
+    <script src="js/utils/config.js"></script>
+    <script src="js/config/configLoader.js"></script>
+    
+    <!-- 性能监控和内存管理（依赖配置系统） -->
+    <script src="js/utils/performance.js"></script>
+    <script src="js/utils/memoryManager.js"></script>
+    
+    <!-- 事件系统 -->
+    <script src="js/utils/eventBus.js"></script>
+    
+    <!-- 数据模型 -->
+    <script src="js/models/user.js"></script>
+    <script src="js/models/names.js"></script>
+    
+    <!-- Socket连接管理 -->
+    <script src="js/socket/connection.js"></script>
+    
+    <!-- 页面清理协调器 -->
+    <script src="js/core/pageCleanupCoordinator.js?v=20251121"></script>
+    
+    <!-- UI组件 -->
+    <script src="js/ui/modal.js"></script>
+    <script src="js/ui/renderer.js"></script>
+    
+    <!-- 功能模块（按依赖顺序） -->
+    <script src="js/features/mobile.js"></script>
+    <script src="js/features/userlist.js"></script>
+    <script src="js/features/friend.js"></script>
+    <script src="js/features/message.js"></script>
+
+    
+    <!-- 事件处理（依赖所有功能模块） -->
+    <script src="js/core/events.js"></script>
+    
+    <!-- 应用初始化（最后加载） -->
+    <script src="js/core/init.js"></script>
+    
+    <!-- 音频兼容性修复 -->
+    <script src="fix-audio-compatibility.js"></script>
+    
+    <!-- 动态音频格式选择 -->
+    <script>
+    // 动态选择最佳音频格式
+    function getBestAudioFormat() {
+        const audio = new Audio();
+        if (audio.canPlayType('audio/mpeg')) return 'mp3';
+        if (audio.canPlayType('audio/ogg')) return 'ogg';
+        return 'wav'; // 默认回退
+    }
+
+    // 全局错误处理器
+    window.audioErrorHandler = function(error) {
+        console.warn('音频错误已隔离:', error.message);
+        return true; // 阻止错误冒泡
+    };
+    </script>
+    
+
+    
+    <!-- 页面清理协调器验证 -->
+    <script src="verify-cleanup-coordinator.js"></script>
+    
+    <!-- 加载状态检测 -->
+    <script>
+        // 模块加载状态检测
+        window.addEventListener('DOMContentLoaded', function() {
+            console.log('✅ 所有脚本已加载完成');
+            
+            // 检查关键模块是否已加载（安全的检测）
+            const requiredModules = [
+                'logger', 'config', 'eventBus', 'user', 'connection',
+                'pageCleanupCoordinator', 'renderer', 'mobile', 'message', 'events', 'init'
+            ];
+            
+            let allLoaded = true;
+            requiredModules.forEach(module => {
+                // 安全的模块存在性检查
+                let moduleExists = false;
+                
+                try {
+                    // 检查全局变量
+                    moduleExists = 
+                        window[module] !== undefined || 
+                        window[module + 'Module'] !== undefined ||
+                        (typeof window[module] !== 'undefined');
+                } catch (error) {
+                    // 如果检查失败，认为模块不存在
+                    moduleExists = false;
+                }
+                
+                if (!moduleExists) {
+                    console.warn(`⚠️ 模块 ${module} 可能未正确加载`);
+                    allLoaded = false;
+                } else {
+                    console.log(`✅ 模块 ${module} 已加载`);
+                }
+            });
+            
+            if (allLoaded) {
+                console.log('✅ 所有必需模块已正确加载');
+                
+                // 特别检查页面清理协调器状态
+                if (typeof pageCleanupCoordinator !== 'undefined') {
+                    const tasks = pageCleanupCoordinator.getTasks();
+                    console.log(`✅ 页面清理协调器已就绪，注册了 ${tasks.length} 个清理任务`);
+                    
+                    // 延迟检查Socket连接任务，因为它在应用初始化过程中注册（异步过程）
+                    setTimeout(() => {
+                        const allTasks = pageCleanupCoordinator.getTasks();
+                        const socketTask = allTasks.find(t => t.name === 'SocketConnection');
+                        if (socketTask && socketTask.priority === 999) {
+                            console.log('✅ Socket连接清理任务已正确注册（优先级: 999）');
+                        } else {
+                            console.warn('⚠️ Socket连接清理任务注册可能有问题');
+                        }
+                    }, 2000); // 延迟2秒后检查，确保应用初始化完成
+                } else {
+                    console.warn('⚠️ 页面清理协调器未加载');
+                }
+            } else {
+                console.warn('⚠️ 部分模块可能未正确加载，但应用将继续运行');
+            }
+        });
+    </script>
+</head>
+
+<body>
+    <audio id="snd" onerror="audioErrorHandler(event)"></audio>
+    <!-- 添加远程音频播放器 -->
+
+    
+    <!-- 登录界面 - 普通用户页面隐藏 -->
+    <div id="login" style="display: none;">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="app-logo">💬</div>
+                <div class="app-name">Free Chat</div>
+            </div>
+            <div class="login-form">
+                <input type="text" class="nickname-input" placeholder="请输入昵称" title="输入您的昵称" />
+                <input type="button" class="login-button" value="进入聊天室" onclick="login()" title="点击进入聊天室" />
+            </div>
+            <div class="login-footer">
+                <div>© Gaofei Yang</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 主界面 - 普通用户页面默认显示 -->
+    <div id="main" style="display: flex;">
+        <div id="left">
+            <img id="myPic" alt="我的头像" />
+            <span id="myName" class="current-user-name"></span>
+        </div>
+        
+
+        
+        <div id="middle">
+            <div class="user-list-header">
+                <div class="header-content">
+                    <span>联系人</span>
+                    <div class="header-actions">
+                        <span class="add-friend-btn" title="添加朋友">+</span>
+                    </div>
+                </div>
+            </div>
+            <div class="user-search">
+                <input type="text" placeholder="搜索联系人" id="userSearchInput">
+            </div>
+            <div class="user-sections">
+                <div class="user-section active">
+                    <div class="section-header">
+                        <span class="section-title">在线用户</span>
+                        <span class="section-arrow">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <!-- 空列表提示将由JavaScript动态添加 -->
+                    </div>
+                </div>
+                <div class="user-section">
+                    <div class="section-header">
+                        <span class="section-title">我的好友</span>
+                        <span class="section-arrow">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <!-- 空列表提示将由JavaScript动态添加 -->
+                    </div>
+                </div>
+                <div class="user-section">
+                    <div class="section-header">
+                        <span class="section-title">群聊</span>
+                        <span class="section-arrow">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <!-- 空列表提示将由JavaScript动态添加 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="right">
+            <div id="title">
+                <div class="menu-btn" id="menuBtn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="chat-title">聊天</div>
+                <div class="window-controls">
+                    <div class="control-btn refresh-btn" title="刷新"></div>
+                    <div class="control-btn minimize-btn" title="缩小"></div>
+                    <div class="control-btn close-btn" title="关闭"></div>
+                </div>
+            </div>
+            
+            <div id="msg">
+                <p class="center-text-gray">点击左侧在线用户开始聊天</p>
+            </div>
+            
+            <div id="input">
+                <div class="input-container">
+                    <div id="input_tool">
+                        <input type="file" id="imageInput" accept="image/*" style="display: none;" aria-label="选择图片文件">
+                        <input type="file" id="fileInput" accept="*" style="display: none;" aria-label="选择文件">
+                        <button id="imageBtn" class="tool-btn" title="发送图片">📷</button>
+                        <button id="fileBtn" class="tool-btn" title="发送文件">📎</button>
+                        <!-- 添加语音通话按钮 -->
+
+                    </div>
+                    <div id="input_text">
+                        <textarea id="text" placeholder="输入消息..." title="输入聊天消息" onkeydown='if(event.keyCode==13 && !event.shiftKey){enterDown(event)}'></textarea>
+                    </div>
+                    <div class="send-container">
+                        <span class="send-hint">Enter发送</span>
+                        <input type="button" id="sentBtn" value="发送" title="发送消息" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 用户列表面板 (移动端) -->
+    <div id="user-list-panel">
+        <div class="user-list-panel-header">
+            <div class="user-list-panel-title">联系人</div>
+            <div class="close-user-list-btn" id="closeUserListBtn"></div>
+        </div>
+        <div class="user-list-content">
+            <div class="user-list-header">
+                <div class="header-content">
+                    <span>联系人</span>
+                    <div class="header-actions">
+                        <span class="add-friend-btn" title="添加朋友">+</span>
+                    </div>
+                </div>
+            </div>
+            <div class="user-search">
+                <input type="text" placeholder="搜索联系人" id="mobileUserSearchInput">
+            </div>
+            <div class="user-sections">
+                <div class="user-section active">
+                    <div class="section-header">
+                        <span class="section-title">在线用户</span>
+                        <span class="section-arrow">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <!-- 空列表提示将由JavaScript动态添加 -->
+                    </div>
+                </div>
+                <div class="user-section">
+                    <div class="section-header">
+                        <span class="section-title">我的好友</span>
+                        <span class="section-arrow">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <!-- 空列表提示将由JavaScript动态添加 -->
+                    </div>
+                </div>
+                <div class="user-section">
+                    <div class="section-header">
+                        <span class="section-title">群聊</span>
+                        <span class="section-arrow">▼</span>
+                    </div>
+                    <div class="section-content">
+                        <!-- 空列表提示将由JavaScript动态添加 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 遮罩层 -->
+    <div class="overlay" id="overlay"></div>
+    
+    <!-- 图片预览模态框 -->
+    <div id="imagePreviewModal" class="image-preview-modal">
+        <span class="close-preview">&times;</span>
+        <div class="image-preview-content">
+            <img id="previewImage" src="" alt="Image Preview">
+        </div>
+        <a id="imagePreviewDownload" class="image-preview-download" href="" download="" target="_blank">
+            <span>📥</span>
+            <span>下载</span>
+        </a>
+    </div>
+    
+    <!-- 添加好友模态框 -->
+    <div id="addFriendModal" class="modal">
+        <div class="modal-content add-friend-modal">
+            <div class="modal-header">
+                <h3>添加好友</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="friendIdInput">请输入好友的用户ID或FCID:</label>
+                    <input type="text" id="friendIdInput" placeholder="输入用户昵称或FCID">
+                    <div class="form-note">支持通过昵称或FCID添加好友</div>
+                </div>
+                <div class="form-actions">
+                    <button id="confirmAddFriendBtn" class="btn-primary">添加好友</button>
+                    <button id="cancelAddFriendBtn" class="btn-secondary">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 用户信息模态框 -->
+    <div id="userInfoModal" class="modal">
+        <div class="modal-content user-info-modal">
+            <div class="modal-header">
+                <h3>用户信息</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="user-info-content">
+                    <!-- 用户头像 -->
+                    <div class="user-info-avatar">
+                        <img id="userInfoAvatar" src="" alt="用户头像">
+                    </div>
+                    <div class="user-info-item">
+                        <span class="info-label">FCID:</span>
+                        <span class="info-value" id="userInfoFcid"></span>
+                    </div>
+                    <div class="user-info-item">
+                        <span class="info-label">昵称:</span>
+                        <span class="info-value" id="userInfoName"></span>
+                    </div>
+                    <div class="user-info-item">
+                        <span class="info-label">角色:</span>
+                        <span class="info-value" id="userInfoRole"></span>
+                    </div>
+                    <!-- 添加操作按钮 -->
+                    <div class="user-info-actions">
+                        <button id="addFriendBtn" class="btn-primary">添加好友</button>
+                        <button id="blockUserBtn" class="btn-secondary">屏蔽用户</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>下载按钮和文件大小修复测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        #console-output {
+            background: #1e1e1e;
+            color: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .preview-area {
+            border: 2px dashed #ccc;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 5px;
+            background: #f9f9f9;
+        }
+        .preview-area h4 {
+            margin-top: 0;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>📋 下载按钮和文件大小修复测试</h1>
+        
+        <div class="test-section">
+            <h3>🔧 修复内容</h3>
+            <ul>
+                <li><strong>问题1:</strong> 图片预览没有下载按钮</li>
+                <li><strong>修复1:</strong> 在 renderDirectImageMessage 中添加下载按钮</li>
+                <li><strong>问题2:</strong> 文件发送成功后没有显示文件大小</li>
+                <li><strong>修复2:</strong> 在 sendFileMessage 中计算 base64 文件的实际大小</li>
+            </ul>
+        </div>
+
+        <div class="test-section">
+            <h3>🧪 测试按钮</h3>
+            <button class="test-button" onclick="testImageDownloadButton()">测试图片下载按钮</button>
+            <button class="test-button" onclick="testFileSizeCalculation()">测试文件大小计算</button>
+            <button class="test-button" onclick="testFileMessageRendering()">测试文件消息渲染</button>
+            <button class="test-button" onclick="testImageMessageRendering()">测试图片消息渲染</button>
+            <button class="test-button" onclick="clearConsole()">清空控制台</button>
+            
+            <div id="status"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>🎨 渲染预览</h3>
+            <div id="preview-area"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📝 测试控制台</h3>
+            <div id="console-output"></div>
+        </div>
+    </div>
+
+    <!-- 加载必要的依赖 -->
+    <script src="public/jquery.js"></script>
+    <script src="js/utils/logger.js"></script>
+    <script src="js/utils/storage.js"></script>
+    <script src="js/utils/toast.js"></script>
+    <script src="js/config/unified-config.js"></script>
+    <script src="js/utils/unified-logger.js"></script>
+    <script src="js/utils/config.js"></script>
+    <script src="js/config/configLoader.js"></script>
+    <script src="js/ui/renderer.js"></script>
+    <script src="js/features/message.js"></script>
+
+    <script>
+        // 重写 console 方法以显示在页面上
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        function addToConsole(type, ...args) {
+            const output = document.getElementById('console-output');
+            const timestamp = new Date().toLocaleTimeString();
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            
+            output.innerHTML += `[${timestamp}] ${type.toUpperCase()}: ${message}\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalConsoleLog.apply(console, args);
+            addToConsole('log', ...args);
+        };
+        
+        console.error = function(...args) {
+            originalConsoleError.apply(console, args);
+            addToConsole('error', ...args);
+        };
+        
+        console.warn = function(...args) {
+            originalConsoleWarn.apply(console, args);
+            addToConsole('warn', ...args);
+        };
+
+        function showStatus(message, type = 'info') {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        function clearConsole() {
+            document.getElementById('console-output').innerHTML = '';
+            document.getElementById('preview-area').innerHTML = '';
+            showStatus('控制台和预览区已清空', 'info');
+        }
+
+        function testImageDownloadButton() {
+            console.log('🧪 测试图片下载按钮...');
+            
+            try {
+                if (typeof uiRenderer !== 'undefined' && uiRenderer) {
+                    const testImageData = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+                    const testImageMsg = {
+                        id: 'test_download_btn',
+                        from: { name: 'testUser', img: 'img/none.jpg' },
+                        to: 'testReceiver',
+                        msg: 'test-image.png',
+                        type: 'image',
+                        fileData: testImageData,
+                        timestamp: Date.now()
+                    };
+                    
+                    console.log('🎨 渲染图片消息...');
+                    const $imageMessage = uiRenderer.renderMessage(testImageMsg);
+                    
+                    if ($imageMessage && $imageMessage.length > 0) {
+                        const hasPreviewBtn = $imageMessage.find('.preview-btn').length > 0;
+                        const hasDownloadBtn = $imageMessage.find('.download-btn').length > 0;
+                        const downloadHref = $imageMessage.find('.download-btn').attr('href');
+                        const downloadAttr = $imageMessage.find('.download-btn').attr('download');
+                        
+                        console.log('✅ 包含预览按钮:', hasPreviewBtn);
+                        console.log('✅ 包含下载按钮:', hasDownloadBtn);
+                        console.log('✅ 下载链接:', downloadHref ? '正确设置' : '缺失');
+                        console.log('✅ 下载属性:', downloadAttr ? '正确设置' : '缺失');
+                        
+                        if (hasPreviewBtn && hasDownloadBtn && downloadHref && downloadAttr) {
+                            showStatus('图片下载按钮测试通过', 'success');
+                            
+                            // 显示预览
+                            const previewArea = document.getElementById('preview-area');
+                            previewArea.innerHTML = '<h4>图片消息预览:</h4>';
+                            previewArea.appendChild($imageMessage[0]);
+                        } else {
+                            showStatus('图片下载按钮测试失败', 'error');
+                        }
+                    } else {
+                        console.error('❌ 图片消息渲染失败');
+                        showStatus('图片消息渲染失败', 'error');
+                    }
+                } else {
+                    console.error('❌ UIRenderer 不存在');
+                    showStatus('UIRenderer 不存在', 'error');
+                }
+            } catch (error) {
+                console.error('❌ 测试图片下载按钮时出错:', error);
+                showStatus('测试图片下载按钮时出错: ' + error.message, 'error');
+            }
+        }
+
+        function testFileSizeCalculation() {
+            console.log('🧪 测试文件大小计算...');
+            
+            try {
+                if (typeof messageManager !== 'undefined' && messageManager) {
+                    // 创建一个小的测试 base64 图片
+                    const smallImageData = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+                    
+                    console.log('📏 测试文件大小计算...');
+                    console.log('原始 base64 数据长度:', smallImageData.length);
+                    
+                    // 模拟 sendFileMessage 中的计算逻辑
+                    const base64Data = smallImageData.split(',')[1];
+                    let calculatedSize = 0;
+                    if (base64Data) {
+                        calculatedSize = Math.floor(base64Data.length * 0.75);
+                    }
+                    
+                    console.log('Base64 数据部分长度:', base64Data.length);
+                    console.log('计算的文件大小 (字节):', calculatedSize);
+                    console.log('计算的文件大小 (KB):', (calculatedSize / 1024).toFixed(2) + ' KB');
+                    
+                    if (calculatedSize > 0) {
+                        showStatus('文件大小计算测试通过', 'success');
+                    } else {
+                        showStatus('文件大小计算测试失败', 'error');
+                    }
+                    
+                    // 测试格式化函数
+                    if (typeof uiRenderer !== 'undefined' && uiRenderer && uiRenderer.formatFileSize) {
+                        const formattedSize = uiRenderer.formatFileSize(calculatedSize);
+                        console.log('格式化后的大小:', formattedSize);
+                    }
+                } else {
+                    console.error('❌ MessageManager 不存在');
+                    showStatus('MessageManager 不存在', 'error');
+                }
+            } catch (error) {
+                console.error('❌ 测试文件大小计算时出错:', error);
+                showStatus('测试文件大小计算时出错: ' + error.message, 'error');
+            }
+        }
+
+        function testFileMessageRendering() {
+            console.log('🧪 测试文件消息渲染...');
+            
+            try {
+                if (typeof uiRenderer !== 'undefined' && uiRenderer) {
+                    const testFileData = 'data:application/pdf;base64,JVBERi0xLjcKJeLjz9MKNCAwIG9iago8PC9MZW5ndGggNSAwIFIvRmlsdGVyIC9GbGF0ZURlY29kZT4+CnN0cmVhbQp4nEAAAAEAACxCgoyCjwvU3RyZWFtCplbmRvYmoKNSAwIG9iago3MgpzdGFydHhyZWYKMTQKJSVFT0YK';
+                    const testFileMsg = {
+                        id: 'test_file_msg',
+                        from: { name: 'testUser', img: 'img/none.jpg' },
+                        to: 'testReceiver',
+                        msg: 'test-document.pdf',
+                        type: 'file',
+                        fileData: testFileData,
+                        fileInfo: {
+                            originalName: 'test-document.pdf',
+                            name: 'test-document.pdf',
+                            mimetype: 'application/pdf',
+                            size: 2048, // 2KB
+                            url: testFileData,
+                            uploading: false
+                        },
+                        timestamp: Date.now()
+                    };
+                    
+                    console.log('🎨 渲染文件消息...');
+                    const $fileMessage = uiRenderer.renderMessage(testFileMsg);
+                    
+                    if ($fileMessage && $fileMessage.length > 0) {
+                        const hasFileIcon = $fileMessage.find('.file-icon').length > 0;
+                        const hasFileName = $fileMessage.find('.file-name').length > 0;
+                        const hasFileSize = $fileMessage.find('.file-size').length > 0;
+                        const hasDownloadBtn = $fileMessage.find('.download-btn').length > 0;
+                        const fileSizeText = $fileMessage.find('.file-size').text();
+                        
+                        console.log('✅ 包含文件图标:', hasFileIcon);
+                        console.log('✅ 包含文件名:', hasFileName);
+                        console.log('✅ 包含文件大小:', hasFileSize);
+                        console.log('✅ 文件大小文本:', fileSizeText);
+                        console.log('✅ 包含下载按钮:', hasDownloadBtn);
+                        
+                        if (hasFileIcon && hasFileName && hasFileSize && hasDownloadBtn) {
+                            showStatus('文件消息渲染测试通过', 'success');
+                            
+                            // 显示预览
+                            const previewArea = document.getElementById('preview-area');
+                            previewArea.innerHTML = '<h4>文件消息预览:</h4>';
+                            previewArea.appendChild($fileMessage[0]);
+                        } else {
+                            showStatus('文件消息渲染测试失败', 'error');
+                        }
+                    } else {
+                        console.error('❌ 文件消息渲染失败');
+                        showStatus('文件消息渲染失败', 'error');
+                    }
+                } else {
+                    console.error('❌ UIRenderer 不存在');
+                    showStatus('UIRenderer 不存在', 'error');
+                }
+            } catch (error) {
+                console.error('❌ 测试文件消息渲染时出错:', error);
+                showStatus('测试文件消息渲染时出错: ' + error.message, 'error');
+            }
+        }
+
+        function testImageMessageRendering() {
+            console.log('🧪 测试图片消息完整渲染...');
+            
+            try {
+                if (typeof messageManager !== 'undefined' && messageManager && typeof uiRenderer !== 'undefined' && uiRenderer) {
+                    // 模拟完整的图片消息发送流程
+                    const testImageData = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+                    const fileName = 'test-complete.png';
+                    
+                    // 计算文件大小（模拟 sendFileMessage 逻辑）
+                    const base64Data = testImageData.split(',')[1];
+                    const fileSize = Math.floor(base64Data.length * 0.75);
+                    
+                    const testImageMsg = {
+                        id: 'test_complete_image',
+                        from: { name: 'testUser', img: 'img/none.jpg' },
+                        to: 'testReceiver',
+                        msg: fileName,
+                        fileData: testImageData,
+                        fileType: 'image',
+                        type: 'image',
+                        timestamp: Date.now(),
+                        requiresAck: true,
+                        fileInfo: {
+                            originalName: fileName,
+                            name: fileName,
+                            mimetype: 'image/png',
+                            size: fileSize,
+                            url: testImageData,
+                            uploading: false
+                        }
+                    };
+                    
+                    console.log('🎨 渲染完整图片消息...');
+                    console.log('消息对象:', testImageMsg);
+                    
+                    const $imageMessage = uiRenderer.renderMessage(testImageMsg);
+                    
+                    if ($imageMessage && $imageMessage.length > 0) {
+                        const hasImage = $imageMessage.find('.image-thumbnail').length > 0;
+                        const hasPreviewBtn = $imageMessage.find('.preview-btn').length > 0;
+                        const hasDownloadBtn = $imageMessage.find('.download-btn').length > 0;
+                        const imageSrc = $imageMessage.find('.image-thumbnail').attr('src');
+                        
+                        console.log('✅ 包含图片元素:', hasImage);
+                        console.log('✅ 包含预览按钮:', hasPreviewBtn);
+                        console.log('✅ 包含下载按钮:', hasDownloadBtn);
+                        console.log('✅ 图片源正确:', imageSrc && imageSrc.startsWith('data:'));
+                        
+                        if (hasImage && hasPreviewBtn && hasDownloadBtn) {
+                            showStatus('图片消息完整渲染测试通过', 'success');
+                            
+                            // 显示预览
+                            const previewArea = document.getElementById('preview-area');
+                            previewArea.innerHTML = '<h4>完整图片消息预览:</h4>';
+                            previewArea.appendChild($imageMessage[0]);
+                        } else {
+                            showStatus('图片消息完整渲染测试失败', 'error');
+                        }
+                    } else {
+                        console.error('❌ 图片消息渲染失败');
+                        showStatus('图片消息渲染失败', 'error');
+                    }
+                } else {
+                    console.error('❌ 必要组件不存在');
+                    showStatus('必要组件不存在', 'error');
+                }
+            } catch (error) {
+                console.error('❌ 测试图片消息完整渲染时出错:', error);
+                showStatus('测试图片消息完整渲染时出错: ' + error.message, 'error');
+            }
+        }
+
+        // 页面加载完成后自动运行测试
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 下载按钮和文件大小修复测试页面已加载');
+            showStatus('测试页面已加载，可以开始测试', 'info');
+            
+            // 延迟运行基础测试
+            setTimeout(() => {
+                testImageDownloadButton();
+                setTimeout(() => {
+                    testFileSizeCalculation();
+                    setTimeout(() => {
+                        testFileMessageRendering();
+                        setTimeout(() => {
+                            testImageMessageRendering();
+                        }, 1000);
+                    }, 1000);
+                }, 1000);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

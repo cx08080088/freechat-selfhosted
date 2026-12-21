@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>移动端用户信息显示修复测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .test-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #07c160;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .issue-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 16px;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+
+        .issue-box h3 {
+            color: #e65100;
+            margin-bottom: 10px;
+        }
+
+        .issue-box ul {
+            margin-left: 20px;
+        }
+
+        .issue-box li {
+            margin: 8px 0;
+            color: #5d4037;
+        }
+
+        .fix-box {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 16px;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+
+        .fix-box h3 {
+            color: #1b5e20;
+            margin-bottom: 10px;
+        }
+
+        .fix-box ul {
+            margin-left: 20px;
+        }
+
+        .fix-box li {
+            margin: 8px 0;
+            color: #2e7d32;
+        }
+
+        /* 移动端模拟器 */
+        .mobile-simulator {
+            margin: 30px 0;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .phone-frame {
+            width: 375px;
+            border: 12px solid #333;
+            border-radius: 36px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            background: #000;
+            position: relative;
+        }
+
+        .phone-notch {
+            height: 30px;
+            background: #000;
+            position: relative;
+        }
+
+        .phone-notch::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 20px;
+            background: #000;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .phone-screen {
+            height: 667px;
+            background: white;
+            overflow-y: auto;
+        }
+
+        .phone-label {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        /* 模拟的应用界面 */
+        .demo-main {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .demo-left {
+            width: 100%;
+            height: 52px;
+            background: linear-gradient(180deg, #2aae67 0%, #07c160 100%);
+            display: flex;
+            flex-direction: row;
+            padding: 0 16px;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1001;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .demo-left-fixed {
+            display: flex;
+            align-items: center;
+            flex: 1;
+        }
+
+        .demo-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            background: transparent;
+            object-fit: cover;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .demo-username {
+            color: white;
+            font-size: 15px;
+            font-weight: 500;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+            margin-right: auto;
+        }
+
+        .demo-username-hidden {
+            display: none !important;
+        }
+
+        .demo-menu-btn {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .demo-menu-btn span {
+            width: 100%;
+            height: 2px;
+            background: white;
+            border-radius: 2px;
+        }
+
+        /* 模态框样式 */
+        .demo-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .demo-modal.show {
+            display: flex;
+        }
+
+        .demo-modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 95%;
+            max-width: 400px;
+            margin-top: 20px;
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .demo-modal-content-narrow {
+            max-width: 320px !important;
+        }
+
+        .demo-modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .demo-modal-header h3 {
+            color: #333;
+            margin: 0;
+        }
+
+        .demo-modal-close {
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .demo-modal-close:hover {
+            background: #f5f5f5;
+        }
+
+        .demo-user-info-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .demo-user-avatar-section {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .demo-user-avatar-section img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #07c160;
+            box-shadow: 0 4px 12px rgba(7, 193, 96, 0.2);
+        }
+
+        .demo-user-info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .demo-user-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .demo-info-label {
+            font-weight: 600;
+            color: #333;
+            min-width: 70px;
+        }
+
+        .demo-info-value {
+            color: #666;
+            flex: 1;
+        }
+
+        .btn-test {
+            padding: 12px 24px;
+            background: #07c160;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 10px 5px;
+        }
+
+        .btn-test:hover {
+            background: #06ad56;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(7, 193, 96, 0.3);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #e0e0e0;
+        }
+
+        .comparison-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+
+        .comparison-table .bad {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .comparison-table .good {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        code {
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .phone-frame {
+                width: 100%;
+                max-width: 375px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>📱 移动端用户信息显示修复测试</h1>
+        <p class="subtitle">修复移动端用户信息展示和模态框宽度问题</p>
+
+        <!-- 问题描述 -->
+        <div class="issue-box">
+            <h3>❌ 发现的问题</h3>
+            <ul>
+                <li><strong>问题 1</strong>：移动端顶部栏只显示头像，用户名不显示</li>
+                <li><strong>问题 2</strong>：用户信息模态框在移动端宽度过窄（320px），没有充分利用屏幕空间</li>
+                <li><strong>影响</strong>：用户体验差，信息展示不完整</li>
+            </ul>
+        </div>
+
+        <!-- 修复方案 -->
+        <div class="fix-box">
+            <h3>✅ 修复方案</h3>
+            <ul>
+                <li><strong>修复 1</strong>：添加 <code>flex: 1</code> 和 <code>margin-right: auto</code> 到用户名样式</li>
+                <li><strong>修复 2</strong>：头像添加 <code>flex-shrink: 0</code> 防止被压缩</li>
+                <li><strong>修复 3</strong>：用户信息模态框移动端宽度改为 <code>95%</code>，最大 <code>400px</code></li>
+                <li><strong>效果</strong>：用户名正常显示，模态框充分利用屏幕宽度</li>
+            </ul>
+        </div>
+
+        <!-- 对比展示 -->
+        <h2>🔍 修复前后对比</h2>
+        <div class="mobile-simulator">
+            <!-- 修复前 -->
+            <div>
+                <div class="phone-frame">
+                    <div class="phone-notch"></div>
+                    <div class="phone-screen">
+                        <div class="demo-main">
+                            <div class="demo-left">
+                                <div class="demo-left-fixed">
+                                    <img class="demo-avatar" src="img/pic1.jpg" alt="头像">
+                                    <span class="demo-username demo-username-hidden">小浪神</span>
+                                </div>
+                                <div class="demo-menu-btn" onclick="showModal('before')">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="phone-label">❌ 修复前</p>
+            </div>
+
+            <!-- 修复后 -->
+            <div>
+                <div class="phone-frame">
+                    <div class="phone-notch"></div>
+                    <div class="phone-screen">
+                        <div class="demo-main">
+                            <div class="demo-left">
+                                <div class="demo-left-fixed">
+                                    <img class="demo-avatar" src="img/pic1.jpg" alt="头像">
+                                    <span class="demo-username">小浪神</span>
+                                </div>
+                                <div class="demo-menu-btn" onclick="showModal('after')">
+                                    <span></span>
+                                    <span></span>
+                                    <span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="phone-label">✅ 修复后</p>
+            </div>
+        </div>
+
+        <!-- 模态框对比 -->
+        <h2>📊 用户信息模态框宽度对比</h2>
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>项目</th>
+                    <th>修复前</th>
+                    <th>修复后</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>顶部栏用户名</strong></td>
+                    <td class="bad">❌ 不显示</td>
+                    <td class="good">✅ 正常显示</td>
+                </tr>
+                <tr>
+                    <td><strong>模态框宽度</strong></td>
+                    <td class="bad">320px（过窄）</td>
+                    <td class="good">95%，最大400px</td>
+                </tr>
+                <tr>
+                    <td><strong>屏幕利用率</strong></td>
+                    <td class="bad">约 85%</td>
+                    <td class="good">95%</td>
+                </tr>
+                <tr>
+                    <td><strong>用户体验</strong></td>
+                    <td class="bad">信息不完整</td>
+                    <td class="good">信息完整清晰</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 测试按钮 -->
+        <h2>🧪 交互测试</h2>
+        <div style="text-align: center; margin: 20px 0;">
+            <button class="btn-test" onclick="showModal('before')">查看修复前模态框（窄）</button>
+            <button class="btn-test" onclick="showModal('after')">查看修复后模态框（宽）</button>
+        </div>
+
+        <!-- 代码修改说明 -->
+        <h2>💻 代码修改详情</h2>
+        <h3>📄 css/layout.css</h3>
+        <pre style="background: #f5f5f5; padding: 16px; border-radius: 8px; overflow-x: auto;"><code>/* 修复移动端用户名显示 */
+.current-user-name {
+    display: block !important;
+    color: white;
+    font-size: 15px;
+    font-weight: 500;
+    <span style="background: #ffeb3b; color: #000;">flex: 1; /* 新增：占据剩余空间 */</span>
+    max-width: calc(100vw - 120px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+    <span style="background: #ffeb3b; color: #000;">margin-right: auto; /* 新增：推动菜单按钮到右侧 */</span>
+}
+
+#myPic {
+    width: 34px;
+    height: 34px;
+    /* ... */
+    <span style="background: #ffeb3b; color: #000;">flex-shrink: 0; /* 新增：防止头像被压缩 */</span>
+}</code></pre>
+
+        <h3>📄 css/modal.css</h3>
+        <pre style="background: #f5f5f5; padding: 16px; border-radius: 8px; overflow-x: auto;"><code>/* 用户信息模态框基础样式 */
+.user-info-modal {
+    width: 380px;
+    <span style="background: #ffeb3b; color: #000;">max-width: 95%; /* 新增：确保小屏幕适配 */</span>
+}
+
+/* 移动端优化 */
+@media (max-width: 768px) {
+    .user-info-modal {
+        <span style="background: #ffeb3b; color: #000;">width: 95% !important; /* 修改：移动端全宽显示 */</span>
+        <span style="background: #ffeb3b; color: #000;">max-width: 400px; /* 新增：限制最大宽度 */</span>
+        margin-top: 20px;
+    }
+}</code></pre>
+
+        <!-- 验证清单 -->
+        <h2>✅ 验证清单</h2>
+        <div style="background: #f9fbe7; padding: 20px; border-radius: 8px; border-left: 4px solid #cddc39;">
+            <h3 style="color: #827717; margin-bottom: 15px;">移动端测试项目</h3>
+            <ul style="margin-left: 20px;">
+                <li style="margin: 8px 0;">
+                    <input type="checkbox" id="check1">
+                    <label for="check1">顶部栏同时显示头像和用户名</label>
+                </li>
+                <li style="margin: 8px 0;">
+                    <input type="checkbox" id="check2">
+                    <label for="check2">用户名不被截断（正常长度）</label>
+                </li>
+                <li style="margin: 8px 0;">
+                    <input type="checkbox" id="check3">
+                    <label for="check3">菜单按钮位于最右侧</label>
+                </li>
+                <li style="margin: 8px 0;">
+                    <input type="checkbox" id="check4">
+                    <label for="check4">用户信息模态框占据95%宽度</label>
+                </li>
+                <li style="margin: 8px 0;">
+                    <input type="checkbox" id="check5">
+                    <label for="check5">模态框内容清晰可读</label>
+                </li>
+                <li style="margin: 8px 0;">
+                    <input type="checkbox" id="check6">
+                    <label for="check6">不同屏幕尺寸均正常显示</label>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="modalBefore" class="demo-modal" onclick="hideModal('before')">
+        <div class="demo-modal-content demo-modal-content-narrow" onclick="event.stopPropagation()">
+            <div class="demo-modal-header">
+                <h3>用户信息</h3>
+                <span class="demo-modal-close" onclick="hideModal('before')">&times;</span>
+            </div>
+            <div class="demo-user-info-content">
+                <div class="demo-user-avatar-section">
+                    <img src="img/pic1.jpg" alt="用户头像">
+                </div>
+                <div class="demo-user-info-item">
+                    <span class="demo-info-label">用户ID:</span>
+                    <span class="demo-info-value">12345678</span>
+                </div>
+                <div class="demo-user-info-item">
+                    <span class="demo-info-label">昵称:</span>
+                    <span class="demo-info-value">小浪神</span>
+                </div>
+                <div class="demo-user-info-item">
+                    <span class="demo-info-label">角色:</span>
+                    <span class="demo-info-value">普通用户</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalAfter" class="demo-modal" onclick="hideModal('after')">
+        <div class="demo-modal-content" onclick="event.stopPropagation()">
+            <div class="demo-modal-header">
+                <h3>用户信息</h3>
+                <span class="demo-modal-close" onclick="hideModal('after')">&times;</span>
+            </div>
+            <div class="demo-user-info-content">
+                <div class="demo-user-avatar-section">
+                    <img src="img/pic1.jpg" alt="用户头像">
+                </div>
+                <div class="demo-user-info-item">
+                    <span class="demo-info-label">用户ID:</span>
+                    <span class="demo-info-value">12345678</span>
+                </div>
+                <div class="demo-user-info-item">
+                    <span class="demo-info-label">昵称:</span>
+                    <span class="demo-info-value">小浪神</span>
+                </div>
+                <div class="demo-user-info-item">
+                    <span class="demo-info-label">角色:</span>
+                    <span class="demo-info-value">普通用户</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showModal(type) {
+            const modalId = type === 'before' ? 'modalBefore' : 'modalAfter';
+            document.getElementById(modalId).classList.add('show');
+        }
+
+        function hideModal(type) {
+            const modalId = type === 'before' ? 'modalBefore' : 'modalAfter';
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        console.log('📱 移动端用户信息显示修复测试页面');
+        console.log('✅ 修复内容：');
+        console.log('1. 移动端顶部栏显示用户名');
+        console.log('2. 用户信息模态框宽度优化为95%，最大400px');
+    </script>
+</body>
+</html>

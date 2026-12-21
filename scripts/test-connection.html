@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>连接测试 - FreeChat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .warning { background-color: #fff3cd; color: #856404; border: 1px solid #ffeaa7; }
+        .info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background-color: #0056b3; }
+        pre {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 FreeChat 连接测试</h1>
+        
+        <div class="status info">
+            <strong>当前页面信息:</strong><br>
+            URL: <span id="currentUrl"></span><br>
+            Host: <span id="currentHost"></span><br>
+            Protocol: <span id="currentProtocol"></span><br>
+            Origin: <span id="currentOrigin"></span>
+        </div>
+
+        <div class="status info">
+            <strong>环境检测:</strong><br>
+            <span id="environment"></span>
+        </div>
+
+        <button onclick="testConfigLoad()">📋 测试配置加载</button>
+        <button onclick="testSocketConnection()">🔌 测试Socket连接</button>
+        <button onclick="testServerHealth()">💓 测试服务器健康</button>
+        <button onclick="runDiagnosis()">🔍 运行诊断</button>
+        <button onclick="clearResults()">🗑️ 清除结果</button>
+
+        <div id="results"></div>
+    </div>
+
+    <script src="/public/socket.io.js"></script>
+    <script src="/scripts/diagnose.js"></script>
+    <script>
+        // 显示当前页面信息
+        document.getElementById('currentUrl').textContent = window.location.href;
+        document.getElementById('currentHost').textContent = window.location.hostname;
+        document.getElementById('currentProtocol').textContent = window.location.protocol;
+        document.getElementById('currentOrigin').textContent = window.location.origin;
+
+        // 环境检测
+        const isProduction = window.location.hostname === 'chat.example.com' || 
+                            window.location.protocol === 'https:';
+        document.getElementById('environment').innerHTML = isProduction ? 
+            '🏭 生产环境' : '🛠️ 开发环境';
+
+        function addResult(type, title, content) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `status ${type}`;
+            div.innerHTML = `<strong>${title}</strong><br>${content}`;
+            results.appendChild(div);
+        }
+
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+
+        function runDiagnosis() {
+            addResult('info', '🔍 运行系统诊断', '请查看浏览器控制台的详细诊断信息...');
+            
+            if (typeof diagnoseConnection === 'function') {
+                diagnoseConnection();
+            } else {
+                addResult('error', '❌ 诊断函数不可用', '请确保诊断脚本已正确加载');
+            }
+        }
+
+        async function testConfigLoad() {
+            addResult('info', '📋 配置加载测试', '开始测试配置文件加载...');
+            
+            try {
+                // 测试前端配置接口
+                const response1 = await fetch('/config/frontend.json');
+                if (response1.ok) {
+                    const config = await response1.json();
+                    addResult('success', '✅ frontend.json 加载成功', 
+                        `<pre>${JSON.stringify(config, null, 2)}</pre>`);
+                } else {
+                    addResult('error', '❌ frontend.json 加载失败', 
+                        `HTTP ${response1.status}: ${response1.statusText}`);
+                }
+
+                // 测试兼容配置接口
+                const response2 = await fetch('/config/config.json');
+                if (response2.ok) {
+                    const config = await response2.json();
+                    addResult('success', '✅ config.json 加载成功', 
+                        `<pre>${JSON.stringify(config, null, 2)}</pre>`);
+                } else {
+                    addResult('error', '❌ config.json 加载失败', 
+                        `HTTP ${response2.status}: ${response2.statusText}`);
+                }
+
+            } catch (error) {
+                addResult('error', '❌ 配置加载异常', error.message);
+            }
+        }
+
+        async function testSocketConnection() {
+            addResult('info', '🔌 Socket连接测试', '开始测试Socket.IO连接...');
+            
+            try {
+                // 智能判断服务器地址
+                let serverUrl;
+                if (isProduction) {
+                    serverUrl = window.location.origin;
+                } else {
+                    serverUrl = 'http://localhost:3000';
+                }
+                
+                addResult('info', '🎯 连接目标', `尝试连接到: ${serverUrl}`);
+                
+                const socket = io(serverUrl, {
+                    timeout: 10000,
+                    reconnection: false
+                });
+
+                socket.on('connect', () => {
+                    addResult('success', '✅ Socket连接成功', 
+                        `连接ID: ${socket.id}<br>服务器地址: ${serverUrl}`);
+                    socket.disconnect();
+                });
+
+                socket.on('connect_error', (error) => {
+                    addResult('error', '❌ Socket连接失败', 
+                        `错误信息: ${error.message}<br>服务器地址: ${serverUrl}`);
+                });
+
+                // 超时处理
+                setTimeout(() => {
+                    if (!socket.connected) {
+                        addResult('error', '❌ Socket连接超时', 
+                            `连接超时，服务器可能未运行<br>服务器地址: ${serverUrl}`);
+                        socket.disconnect();
+                    }
+                }, 10000);
+
+            } catch (error) {
+                addResult('error', '❌ Socket连接异常', error.message);
+            }
+        }
+
+        async function testServerHealth() {
+            addResult('info', '💓 服务器健康检查', '开始检查服务器状态...');
+            
+            try {
+                // 测试健康检查接口
+                const response1 = await fetch('/health');
+                if (response1.ok) {
+                    const health = await response1.text();
+                    addResult('success', '✅ /health 接口正常', health);
+                } else {
+                    addResult('warning', '⚠️ /health 接口异常', 
+                        `HTTP ${response1.status}: ${response1.statusText}`);
+                }
+
+                // 测试ping接口
+                const response2 = await fetch('/ping');
+                if (response2.ok) {
+                    const pong = await response2.text();
+                    addResult('success', '✅ /ping 接口正常', pong);
+                } else {
+                    addResult('warning', '⚠️ /ping 接口异常', 
+                        `HTTP ${response2.status}: ${response2.statusText}`);
+                }
+
+            } catch (error) {
+                addResult('error', '❌ 服务器健康检查失败', error.message);
+            }
+        }
+
+        // 页面加载完成后自动运行测试
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testConfigLoad();
+                setTimeout(testServerHealth, 1000);
+                setTimeout(testSocketConnection, 2000);
+            }, 500);
+        });
+    </script>
+</body>
+</html>

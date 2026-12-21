@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <title>Module Loading Test</title>
+    <script src="public/socket.io.js"></script>
+    <script src="public/jquery.js"></script>
+    
+    <!-- 核心工具类（基础依赖） -->
+    <script src="js/utils/logger.js"></script>
+    <script src="js/utils/errorHandler.js"></script>
+    <script src="js/utils/storage.js"></script>
+    <script src="js/utils/toast.js"></script>
+    <script src="js/utils/urlHelper.js"></script>
+    
+    <!-- 统一配置管理系统 -->
+    <script src="js/config/unified-config.js"></script>
+    <script src="js/utils/unified-logger.js"></script>
+    <script src="js/utils/config.js"></script>
+    <script src="js/config/configLoader.js"></script>
+    
+    <!-- 性能监控和内存管理 -->
+    <script src="js/utils/performance.js"></script>
+    <script src="js/utils/memoryManager.js"></script>
+    
+    <!-- 事件系统 -->
+    <script src="js/utils/eventBus.js"></script>
+    
+    <!-- 数据模型 -->
+    <script src="js/models/user.js"></script>
+    <script src="js/models/names.js"></script>
+    
+    <!-- Socket连接管理 -->
+    <script src="js/socket/connection.js"></script>
+    
+    <!-- 页面清理协调器 -->
+    <script src="js/core/pageCleanupCoordinator.js?v=20251121"></script>
+    
+    <!-- UI组件 -->
+    <script src="js/ui/modal.js"></script>
+    <script src="js/ui/renderer.js"></script>
+    
+    <!-- 功能模块 -->
+    <script src="js/features/mobile.js"></script>
+    <script src="js/features/userlist.js"></script>
+    <script src="js/features/friend.js"></script>
+    <script src="js/features/message.js"></script>
+    
+    <!-- 事件处理 -->
+    <script src="js/core/events.js"></script>
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+        }
+        .test-item {
+            margin: 15px 0;
+            padding: 10px;
+            border-left: 4px solid #ddd;
+        }
+        .test-item.pass {
+            border-left-color: #28a745;
+            background-color: #f8fff9;
+        }
+        .test-item.fail {
+            border-left-color: #dc3545;
+            background-color: #fff8f8;
+        }
+        .test-item.warning {
+            border-left-color: #ffc107;
+            background-color: #fffbf0;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .status-pass {
+            background-color: #28a745;
+            color: white;
+        }
+        .status-fail {
+            background-color: #dc3545;
+            color: white;
+        }
+        .status-warning {
+            background-color: #ffc107;
+            color: black;
+        }
+        .test-description {
+            margin-top: 5px;
+            font-size: 14px;
+            color: #666;
+        }
+        .summary {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f0f0;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .summary.all-pass {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .summary.has-issues {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 模块加载检测测试</h1>
+        <div id="test-results"></div>
+        <div id="test-summary"></div>
+    </div>
+
+    <script>
+        $(function() {
+            const results = [];
+            
+            // 检查模块的辅助函数
+            function checkModule(name, alternativeNames = []) {
+                const isMainLoaded = typeof window[name] !== 'undefined';
+                const isAlternativeLoaded = alternativeNames.some(alt => typeof window[alt] !== 'undefined');
+                const isLoaded = isMainLoaded || isAlternativeLoaded;
+                
+                return {
+                    name,
+                    isLoaded,
+                    primaryVar: name,
+                    actualVar: isMainLoaded ? name : (alternativeNames.find(alt => typeof window[alt] !== 'undefined') || 'NOT FOUND'),
+                    type: typeof window[name]
+                };
+            }
+            
+            // 检查所有模块
+            const modules = [
+                checkModule('logger'),
+                checkModule('config'),
+                checkModule('eventBus'),
+                checkModule('user'),
+                checkModule('storageUtil'),
+                checkModule('socketConnection'),
+                checkModule('connection'),
+                checkModule('pageCleanupCoordinator'),
+                checkModule('renderer', ['uiRenderer']),
+                checkModule('mobile', ['mobileAdapter']),
+                checkModule('message', ['messageManager']),
+                checkModule('events', ['eventBinder']),
+                checkModule('toast'),
+                checkModule('errorHandler'),
+                checkModule('memoryManager'),
+                checkModule('userListManager'),
+                checkModule('friendManager'),
+                checkModule('messageManager'),
+                checkModule('mobileAdapter'),
+                checkModule('eventBinder'),
+                checkModule('uiRenderer'),
+                checkModule('modalManager')
+            ];
+            
+            // 渲染结果
+            const resultsHtml = modules.map(module => {
+                const statusClass = module.isLoaded ? 'pass' : 'fail';
+                const badgeClass = module.isLoaded ? 'status-pass' : 'status-fail';
+                const statusText = module.isLoaded ? '✅ 已加载' : '❌ 未加载';
+                const actualVarText = module.actualVar !== module.primaryVar ? 
+                    ` (实际变量: <code>${module.actualVar}</code>)` : '';
+                
+                return `
+                    <div class="test-item ${statusClass}">
+                        <span class="status-badge ${badgeClass}">${statusText}</span>
+                        <strong>${module.primaryVar}</strong>${actualVarText}
+                        <div class="test-description">
+                            预期变量: <code>${module.primaryVar}</code> | 
+                            类型: <code>${module.type}</code>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // 统计
+            const passCount = modules.filter(m => m.isLoaded).length;
+            const failCount = modules.length - passCount;
+            const allPass = failCount === 0;
+            
+            // 渲染摘要
+            const summaryClass = allPass ? 'all-pass' : 'has-issues';
+            const summaryHtml = `
+                <div class="summary ${summaryClass}">
+                    总计: ${modules.length} 个模块 | ✅ 通过: ${passCount} | ❌ 失败: ${failCount}
+                    <br>
+                    ${allPass ? '🎉 所有模块已正确加载！' : '⚠️ 检测到模块加载问题，请查看上方详情'}
+                </div>
+            `;
+            
+            $('#test-results').html(resultsHtml);
+            $('#test-summary').html(summaryHtml);
+            
+            // 打印到控制台
+            console.group('📊 模块加载检测结果');
+            console.table(modules.map(m => ({
+                '模块名': m.name,
+                '状态': m.isLoaded ? '✅ 已加载' : '❌ 未加载',
+                '实际变量': m.actualVar,
+                '类型': m.type
+            })));
+            console.log(`总计: ${passCount}/${modules.length} 已加载`);
+            console.groupEnd();
+        });
+    </script>
+</body>
+</html>
